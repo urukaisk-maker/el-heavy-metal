@@ -8,6 +8,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
 const { validateLogin, validateRegistration } = require("./validation");
+const { searchMusic } = require("./music");
 require("dotenv").config();
 
 const app = express();
@@ -34,7 +35,24 @@ pool.on("error", (error) => {
 });
 
 app.disable("x-powered-by");
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      baseUri: ["'self'"],
+      connectSrc: ["'self'"],
+      fontSrc: ["'self'", "data:"],
+      formAction: ["'self'"],
+      frameAncestors: ["'self'"],
+      imgSrc: ["'self'", "data:", "https://mzstatic.com", "https://*.mzstatic.com"],
+      mediaSrc: ["'self'", "https://itunes.apple.com", "https://*.itunes.apple.com"],
+      objectSrc: ["'none'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      upgradeInsecureRequests: process.env.FORCE_HTTPS === "true" ? [] : null
+    }
+  }
+}));
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 app.use(express.json({ limit: "16kb" }));
 
@@ -46,6 +64,15 @@ const authLimiter = rateLimit({
   message: { error: "Demasiados intentos. Espera unos minutos y vuelve a probar." }
 });
 app.use("/api/auth", authLimiter);
+
+const musicLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Demasiadas búsquedas seguidas. Espera un momento y vuelve a probar." }
+});
+app.use("/api/music", musicLimiter);
 
 async function initializeDatabase() {
   await pool.query(`
@@ -153,6 +180,26 @@ app.get("/api/auth/me", async (req, res) => {
     }
     console.error("Account lookup failed:", error.message);
     return res.status(500).json({ error: "No se pudo consultar la cuenta." });
+  }
+});
+
+app.get("/api/music/search", async (req, res) => {
+  const query = typeof req.query.q === "string" ? req.query.q.trim().replace(/\s+/g, " ") : "";
+  if (query.length < 2 || query.length > 80) {
+    return res.status(400).json({ error: "Escribe entre 2 y 80 caracteres para buscar música." });
+  }
+
+  const requestedLimit = Number(req.query.limit);
+  const limit = Number.isFinite(requestedLimit) ? requestedLimit : 12;
+
+  try {
+    const results = await searchMusic(query, { limit });
+    return res
+      .set("Cache-Control", "public, max-age=120")
+      .json({ provider: "iTunes Search API", query, count: results.length, results });
+  } catch (error) {
+    console.error("Music catalog request failed:", error.message);
+    return res.status(502).json({ error: "El catálogo musical no responde ahora. Inténtalo de nuevo en un momento." });
   }
 });
 

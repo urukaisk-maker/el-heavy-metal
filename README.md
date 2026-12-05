@@ -1,26 +1,26 @@
 # El Heavy Metal
 
-Archivo interactivo en español para descubrir bandas, discos, canciones, subgéneros y escenas del heavy metal. El catálogo es público; crear una cuenta es opcional y se usa únicamente para el acceso de usuario. Los elementos guardados se conservan en el navegador.
+Guía interactiva en español para explorar bandas, discos, subgéneros y la escena del heavy metal, ahora con una búsqueda musical en tiempo real y una estética cyber-metal inspirada en anime.
 
-## Descargar y ejecutar en tu PC
+## Música: API y vistas previas
 
-### Opción sencilla: Docker Desktop
+La página **Música** consulta el iTunes Search API desde la API del backend (`GET /api/music/search?q=Iron%20Maiden`). No requiere una clave privada. Muestra resultados, carátulas, enlaces a Apple Music y las vistas previas que Apple tenga disponibles (normalmente fragmentos breves); no aloja ni reproduce canciones completas. El endpoint limita la longitud de la consulta, las peticiones y las URL multimedia permitidas.
 
-1. Descarga el archivo `el-heavy-metal-actualizado.zip` adjunto a esta conversación y extráelo en tu PC.
-2. Instala y abre Docker Desktop.
-3. Abre una terminal dentro de la carpeta extraída y ejecuta:
-   ```bash
-   docker compose up --build
-   ```
-4. Abre [http://localhost:8080](http://localhost:8080).
+## Ejecutar en Garuda Linux u otro equipo con Docker
 
-La primera ejecución construye la web, inicia la API y crea una base PostgreSQL local. Los datos de la base persisten en un volumen de Docker. Para detenerlo, pulsa `Ctrl+C`; para eliminar los contenedores sin borrar los datos, ejecuta `docker compose down`.
+Con Docker Engine, Docker Compose y Git instalados, clona la versión publicada y arranca los servicios:
 
-> La clave JWT predeterminada de Docker Compose es solo para desarrollo local. No expongas esta configuración a Internet; define una clave privada mediante la variable `JWT_SECRET` antes de desplegar.
+```bash
+git clone --depth 1 --branch main https://github.com/urukaisk-maker/el-heavy-metal.git el-heavy-metal
+cd el-heavy-metal
+sudo docker compose up --build
+```
 
-### Sin Docker
+Abre [http://localhost:8080](http://localhost:8080). La primera ejecución construye la web y arranca la API y PostgreSQL. Mantén esa terminal abierta mientras uses la aplicación; `Ctrl+C` detiene los servicios. La base de datos persiste en un volumen de Docker. Para parar contenedores después, ejecuta `sudo docker compose down`.
 
-Necesitas Node.js 22.12 o posterior y PostgreSQL. Crea una base `heavy_metal`, copia `.env.example` a `backend/.env` y adapta `DATABASE_URL` y `JWT_SECRET`. Después:
+## Desarrollo sin Docker
+
+Necesitas Node.js 22.12 o posterior y PostgreSQL. Crea una base `heavy_metal`, copia `.env.example` a `backend/.env` y adapta `DATABASE_URL` y `JWT_SECRET`. Instala dependencias y verifica:
 
 ```bash
 npm ci --prefix backend
@@ -28,42 +28,35 @@ npm ci --prefix frontend
 npm test --prefix backend
 ```
 
-Abre dos terminales desde la raíz del proyecto:
+En dos terminales desde la raíz del proyecto:
 
 ```bash
-# Terminal 1: API (lee backend/.env)
+# Terminal 1: API
 npm --prefix backend start
 ```
 
 ```bash
-# Terminal 2: web de desarrollo
+# Terminal 2: web Vite; el proxy /api apunta al puerto 5000
 npm --prefix frontend start
 ```
 
-La web se abre normalmente en [http://localhost:3000](http://localhost:3000) y envía `/api` a la API local del puerto 5000.
+La web de desarrollo se sirve en [http://localhost:3000](http://localhost:3000).
 
 ## Despliegue en Render
 
-El archivo `render.yaml` deja preparado un servicio web de Render que compila la web y la sirve desde la API en el mismo dominio. Para desplegar:
-
-1. Crea una base PostgreSQL en Render o en otro proveedor y copia su URL de conexión privada.
-2. En Render, crea un **Blueprint** a partir de este repositorio y configura `DATABASE_URL` con esa URL.
-3. Render genera `JWT_SECRET` automáticamente. Para una base que requiera TLS, cambia `DATABASE_SSL` a `true`; para una conexión privada local al proveedor, déjalo en `false`.
-4. Despliega y comprueba `/health`.
-
-No se incluye ni se conecta una base de datos de pago automáticamente. La cuenta de Render, la base de datos y la activación final del despliegue deben configurarse en el panel del proveedor.
+`render.yaml` prepara un único servicio web que compila la web y la sirve desde la API. Para publicarlo, crea una base PostgreSQL en Render u otro proveedor, configura `DATABASE_URL` en el servicio y despliega el Blueprint. Render genera `JWT_SECRET`; ajusta `DATABASE_SSL=true` si tu proveedor exige TLS. La conexión de Render se configura en el panel del proveedor, nunca en el código ni en el chat.
 
 ## Comandos útiles
 
-- `make install` — instala las dependencias de frontend y backend.
+- `make install` — instala dependencias.
 - `make build` — compila la web de producción.
-- `make test` — ejecuta las pruebas de validación de la API.
-- `make docker-up` — construye e inicia el entorno local completo.
+- `make test` — ejecuta las pruebas de la API.
+- `make docker-up` — construye y arranca el entorno local.
 
-## Seguridad y configuración
+## Seguridad
 
 - No se versionan `.env`, claves ni contraseñas.
 - La API requiere `DATABASE_URL` y un `JWT_SECRET` de al menos 32 bytes.
-- Las contraseñas se guardan con bcrypt; los errores no exponen mensajes internos de base de datos.
-- `/api/auth` aplica límite de intentos y Helmet añade cabeceras de seguridad.
-- La web se sirve desde el mismo origen que la API en producción, sin URLs de `localhost` en el navegador.
+- Las contraseñas se guardan con bcrypt; los errores no revelan mensajes internos de PostgreSQL.
+- `/api/auth` y `/api/music` tienen límites de peticiones; Helmet permite los recursos multimedia necesarios del proveedor musical.
+- En producción la web y la API comparten origen y el navegador no usa URLs de `localhost`.
