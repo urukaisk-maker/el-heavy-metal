@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">El Heavy Metal</title>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff315e" />
+      <stop offset="1" stop-color="#69f4e8" />
+    </linearGradient>
+    <linearGradient id="rune" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff315e" />
+      <stop offset=".52" stop-color="#ff5d7e" />
+      <stop offset="1" stop-color="#69f4e8" />
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#080a12" />
+  <rect x="3" y="3" width="58" height="58" rx="13" fill="none" stroke="url(#edge)" stroke-width="2" />
+  <path d="M15 49V16l10 15 7-10 7 10 10-15v33" fill="none" stroke="url(#rune)" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5" filter="url(#glow)" />
+  <path d="M19 39h26" fill="none" stroke="#f3f4fa" stroke-linecap="round" stroke-width="3" />
+  <circle cx="51" cy="12" r="2" fill="#69f4e8" />
+</svg>

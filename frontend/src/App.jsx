@@ -174,7 +174,7 @@ function Header() {
   ];
 
   return (
-    <header className="site-header">
+    <header className="site-header" id="top">
       <div className="header-inner">
         <Link className="brand" to="/" aria-label="El Heavy Metal, inicio">
           <span className="brand-mark" aria-hidden="true">HM</span>
@@ -251,22 +251,59 @@ function SiteLayout() {
 function Footer() {
   return (
     <footer className="site-footer">
-      <div className="footer-top">
-        <Link className="footer-brand" to="/">
-          <span className="brand-mark" aria-hidden="true">HM</span>
-          <span>EL HEAVY METAL</span>
-        </Link>
-        <p>Una guía para escuchar, descubrir y vivir la música pesada.</p>
-        <Link className="back-to-top" to="/" aria-label="Volver al inicio">↑</Link>
-      </div>
-      <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} El Heavy Metal · Manuel Casimiro Carrasco · Reus, Tarragona</span>
-        <div className="footer-projects" aria-label="Otros proyectos">
-          <a href="https://unique-biscochitos-31bcea.netlify.app/" target="_blank" rel="noopener noreferrer">Manuel Casimiro Carrasco</a>
-          <a href="https://thriving-otter-cc1e25.netlify.app/" target="_blank" rel="noopener noreferrer">Urukais KLick</a>
-          <a href="https://rad-dolphin-182dfb.netlify.app/" target="_blank" rel="noopener noreferrer">Guardianes Silenciosos</a>
+      <div className="footer-shell">
+        <div className="footer-main">
+          <div className="footer-about">
+            <Link className="footer-brand" to="/" aria-label="El Heavy Metal, inicio">
+              <span className="brand-mark" aria-hidden="true">HM</span>
+              <span>EL HEAVY METAL</span>
+            </Link>
+            <p>Un archivo vivo para escuchar, descubrir y seguir el rastro del metal.</p>
+            <Link className="button button-primary footer-cta" to="/explorar">
+              Abrir el archivo <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+
+          <nav className="footer-nav" aria-label="Secciones del archivo">
+            <h2>EL ARCHIVO</h2>
+            <Link to="/bandas">Bandas</Link>
+            <Link to="/albumes">Discos</Link>
+            <Link to="/subgeneros">Subgéneros</Link>
+            <Link to="/metal-espanol">Escena española</Link>
+          </nav>
+
+          <nav className="footer-nav" aria-label="Más formas de explorar">
+            <h2>SIGUE EL RIFF</h2>
+            <Link to="/musica">Buscar música</Link>
+            <Link to="/explorar">Todo el archivo</Link>
+            <Link to="/favoritos">Tus guardados</Link>
+          </nav>
+
+          <div className="footer-signal" aria-hidden="true">
+            <span className="footer-signal-orbit" />
+            <span className="footer-signal-label">SEÑAL ABIERTA</span>
+            <strong>666<span>HZ</span></strong>
+            <span className="footer-signal-caption">RIFFS · HISTORIA · REBELDÍA</span>
+          </div>
         </div>
-        <span>HECHO PARA ESCUCHARSE FUERTE <span className="footer-star" aria-hidden="true">✳</span></span>
+
+        <div className="footer-anthem">
+          <span className="footer-anthem-kicker">EL ARCHIVO SIGUE SONANDO</span>
+          <p>El ruido <em>no termina aquí.</em></p>
+          <a className="back-to-top" href="#top" aria-label="Volver arriba">
+            Volver arriba <span aria-hidden="true">↑</span>
+          </a>
+        </div>
+
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} El Heavy Metal · Manuel Casimiro Carrasco · Reus, Tarragona</span>
+          <nav className="footer-projects" aria-label="Otros proyectos">
+            <a href="https://unique-biscochitos-31bcea.netlify.app/" target="_blank" rel="noopener noreferrer">Manuel Casimiro Carrasco</a>
+            <a href="https://thriving-otter-cc1e25.netlify.app/" target="_blank" rel="noopener noreferrer">Urukais KLick</a>
+            <a href="https://rad-dolphin-182dfb.netlify.app/" target="_blank" rel="noopener noreferrer">Guardianes Silenciosos</a>
+          </nav>
+          <span className="footer-signoff">HECHO PARA ESCUCHARSE FUERTE <span className="footer-star" aria-hidden="true">✳</span></span>
+        </div>
       </div>
     </footer>
   );
