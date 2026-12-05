@@ -1,455 +1,648 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+  useSearchParams
+} from "react-router-dom";
+import { allItems, featuredItems, sections } from "./data";
 
-const API = "http://localhost:5000";
-
-// ============ AUTH ============
+const EMPTY_FAVORITES = [];
 const AuthContext = React.createContext(null);
-function AuthProvider({ children }) {
-    const [user, setUser] = React.useState(null);
-    const [loading, setLoading] = React.useState(true);
-    React.useEffect(() => {
-        const token = localStorage.getItem("metal_token");
-        if (token) {
-            fetch(API + "/api/auth/me", { headers: { Authorization: "Bearer " + token } })
-                .then(r => r.json()).then(d => { if (d.user) setUser(d.user); }).catch(() => {}).finally(() => setLoading(false));
-        } else { setLoading(false); }
-    }, []);
-    const login = async (email, password) => {
-        const res = await fetch(API + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
-        const data = await res.json();
-        if (data.token) { localStorage.setItem("metal_token", data.token); setUser(data.user); return { success: true }; }
-        return { success: false, error: data.error || "Error" };
-    };
-    const register = async (username, email, password) => {
-        const res = await fetch(API + "/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, email, password }) });
-        const data = await res.json();
-        if (data.token) { localStorage.setItem("metal_token", data.token); setUser(data.user); return { success: true }; }
-        return { success: false, error: data.error || "Error" };
-    };
-    const logout = () => { localStorage.removeItem("metal_token"); setUser(null); };
-    return <AuthContext.Provider value={{ user, login, register, logout, loading }}>{children}</AuthContext.Provider>;
-}
-function useAuth() { return React.useContext(AuthContext); }
+const FavoritesContext = React.createContext(null);
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
-function useLocalStorage(key, initial) {
-    const [value, setValue] = React.useState(() => {
-        try { const saved = localStorage.getItem(key); return saved ? JSON.parse(saved) : initial; }
-        catch { return initial; }
+async function apiRequest(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
     });
-    React.useEffect(() => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }, [key, value]);
-    return [value, setValue];
+  } catch {
+    throw new Error("No se pudo conectar con el servidor. Inténtalo de nuevo más tarde.");
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "No se pudo completar la solicitud.");
+  }
+  return data;
 }
 
-// ============ LOGIN ============
-function Login() {
-    const { login } = useAuth();
-    const navigate = useNavigate();
-    const [email, setEmail] = React.useState("");
-    const [password, setPassword] = React.useState("");
-    const [error, setError] = React.useState("");
-    const submit = async (e) => { e.preventDefault(); const r = await login(email, password); if (r.success) navigate("/"); else setError(r.error); };
-    return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: "linear-gradient(135deg, #1a0000, #4a0000, #1a0000)", padding: "20px" }}>
-            <div style={{ background: "#1a1a1a", padding: "40px", borderRadius: "20px", maxWidth: "380px", width: "100%", border: "2px solid #ff0000", boxShadow: "0 0 30px rgba(255,0,0,0.3)" }}>
-                <div style={{ textAlign: "center", marginBottom: "25px" }}>
-                    <div style={{ fontSize: "60px" }}>🎸</div>
-                    <h1 style={{ color: "#ff0000", fontSize: "28px", fontFamily: "Metal Mania, Arial" }}>EL HEAVY METAL</h1>
-                    <p style={{ color: "#aaa" }}>La web de la música más pesada</p>
-                </div>
-                {error && <p style={{ color: "#ff0000", textAlign: "center" }}>{error}</p>}
-                <form onSubmit={submit}>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ff0000", borderRadius: "5px", background: "#111", color: "#fff" }} />
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" required style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ff0000", borderRadius: "5px", background: "#111", color: "#fff" }} />
-                    <button type="submit" style={{ width: "100%", padding: "12px", background: "#ff0000", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold", fontSize: "16px" }}>🤘 Entrar al Metal</button>
-                </form>
-                <p style={{ textAlign: "center", marginTop: "15px", color: "#aaa" }}><Link to="/registro" style={{ color: "#ff0000" }}>Registrarse</Link></p>
+function useLocalStorage(key, fallback) {
+  const [value, setValue] = React.useState(() => {
+    try {
+      const saved = window.localStorage.getItem(key);
+      return saved ? JSON.parse(saved) : fallback;
+    } catch {
+      return fallback;
+    }
+  });
+
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // La navegación sigue funcionando aunque el navegador bloquee el almacenamiento local.
+    }
+  }, [key, value]);
+
+  return [value, setValue];
+}
+
+function AuthProvider({ children }) {
+  const [user, setUser] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    let active = true;
+    const token = window.localStorage.getItem("metal_token");
+
+    if (!token) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    apiRequest("/api/auth/me", {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then((data) => {
+        if (active && data.user) setUser(data.user);
+      })
+      .catch(() => {
+        window.localStorage.removeItem("metal_token");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const login = React.useCallback(async (email, password) => {
+    const data = await apiRequest("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password })
+    });
+    window.localStorage.setItem("metal_token", data.token);
+    setUser(data.user);
+  }, []);
+
+  const register = React.useCallback(async (username, email, password) => {
+    const data = await apiRequest("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ username, email, password })
+    });
+    window.localStorage.setItem("metal_token", data.token);
+    setUser(data.user);
+  }, []);
+
+  const logout = React.useCallback(() => {
+    window.localStorage.removeItem("metal_token");
+    setUser(null);
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+function FavoritesProvider({ children }) {
+  const [favorites, setFavorites] = useLocalStorage("metal_favorites", EMPTY_FAVORITES);
+
+  const toggleFavorite = React.useCallback((id) => {
+    setFavorites((current) =>
+      current.includes(id) ? current.filter((itemId) => itemId !== id) : [id, ...current]
+    );
+  }, [setFavorites]);
+
+  return (
+    <FavoritesContext.Provider value={{ favorites, toggleFavorite }}>
+      {children}
+    </FavoritesContext.Provider>
+  );
+}
+
+function useAuth() {
+  return React.useContext(AuthContext);
+}
+
+function useFavorites() {
+  return React.useContext(FavoritesContext);
+}
+
+function Header() {
+  const { user, logout } = useAuth();
+  const { favorites } = useFavorites();
+  const primaryLinks = [
+    { to: "/explorar", label: "Explorar" },
+    { to: "/bandas", label: "Bandas" },
+    { to: "/subgeneros", label: "Subgéneros" },
+    { to: "/albumes", label: "Discos" },
+    { to: "/metal-espanol", label: "Escena española" }
+  ];
+
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <Link className="brand" to="/" aria-label="El Heavy Metal, inicio">
+          <span className="brand-mark" aria-hidden="true">HM</span>
+          <span className="brand-copy">
+            <strong>EL HEAVY METAL</strong>
+            <small>HISTORIA · RIFFS · ESCENA</small>
+          </span>
+        </Link>
+
+        <nav className="main-nav" aria-label="Navegación principal">
+          {primaryLinks.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) => `nav-link${isActive ? " is-active" : ""}`}
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="header-actions">
+          <Link className="favorite-link" to="/favoritos" aria-label={`Favoritos, ${favorites.length} guardados`}>
+            <span aria-hidden="true">♡</span>
+            <span className="favorite-label">Guardados</span>
+            {favorites.length > 0 && <span className="favorite-count">{favorites.length}</span>}
+          </Link>
+          {user ? (
+            <div className="user-menu">
+              <span className="user-greeting">Hola, {user.username}</span>
+              <button className="text-button" type="button" onClick={logout}>Salir</button>
             </div>
+          ) : (
+            <Link className="header-login" to="/login">Entrar <span aria-hidden="true">↗</span></Link>
+          )}
         </div>
-    );
+      </div>
+    </header>
+  );
 }
 
-function Register() {
-    const { register } = useAuth();
-    const navigate = useNavigate();
-    const [username, setUsername] = React.useState("");
-    const [email, setEmail] = React.useState("");
-    const [password, setPassword] = React.useState("");
-    const [error, setError] = React.useState("");
-    const submit = async (e) => { e.preventDefault(); const r = await register(username, email, password); if (r.success) navigate("/"); else setError(r.error); };
-    return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: "linear-gradient(135deg, #1a0000, #4a0000, #1a0000)", padding: "20px" }}>
-            <div style={{ background: "#1a1a1a", padding: "40px", borderRadius: "20px", maxWidth: "380px", width: "100%", border: "2px solid #ff0000" }}>
-                <h1 style={{ textAlign: "center", color: "#ff0000" }}>🎸 Únete al Metal</h1>
-                {error && <p style={{ color: "#ff0000", textAlign: "center" }}>{error}</p>}
-                <form onSubmit={submit}>
-                    <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Usuario" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ff0000", borderRadius: "5px", background: "#111", color: "#fff" }} />
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ff0000", borderRadius: "5px", background: "#111", color: "#fff" }} />
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" required style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ff0000", borderRadius: "5px", background: "#111", color: "#fff" }} />
-                    <button type="submit" style={{ width: "100%", padding: "12px", background: "#ff0000", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}>🤘 Crear cuenta</button>
-                </form>
-                <p style={{ textAlign: "center", marginTop: "15px", color: "#aaa" }}><Link to="/login" style={{ color: "#ff0000" }}>Ya tengo cuenta</Link></p>
-            </div>
-        </div>
-    );
+function SiteLayout() {
+  return (
+    <>
+      <a className="skip-link" href="#contenido">Saltar al contenido</a>
+      <Header />
+      <main id="contenido">
+        <Outlet />
+      </main>
+      <Footer />
+    </>
+  );
 }
 
-// ============ CONTENIDO HEAVY METAL ============
-function Inicio({ user }) {
-    const bandas = [
-        { nombre: "Iron Maiden", icon: "🤘", albumes: 17, canciones: 200 },
-        { nombre: "Metallica", icon: "⚡", albumes: 11, canciones: 150 },
-        { nombre: "Black Sabbath", icon: "💀", albumes: 19, canciones: 180 },
-        { nombre: "Judas Priest", icon: "🔨", albumes: 18, canciones: 170 },
-        { nombre: "Slayer", icon: "🔥", albumes: 12, canciones: 130 }
-    ];
-    return (
-        <div style={{ padding: "25px", textAlign: "center" }}>
-            <div style={{ fontSize: "80px" }}>🎸</div>
-            <h1 style={{ color: "#ff0000", fontSize: "36px" }}>EL HEAVY METAL</h1>
-            <p style={{ color: "#aaa" }}>Bienvenido {user?.username} - La música más pesada del mundo</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "15px", marginTop: "30px" }}>
-                {bandas.map(b => (
-                    <div key={b.nombre} style={{ background: "#1a1a1a", border: "1px solid #ff0000", padding: "20px", borderRadius: "10px" }}>
-                        <div style={{ fontSize: "40px" }}>{b.icon}</div>
-                        <h3 style={{ color: "#ff0000" }}>{b.nombre}</h3>
-                        <p style={{ color: "#aaa", fontSize: "12px" }}>{b.albumes} álbumes · {b.canciones} canciones</p>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-// ============ LAS 10 CATEGORÍAS ============
-function Bandas() {
-    const bandas = [
-        { nombre: "Iron Maiden", pais: "🇬🇧 Reino Unido", fundacion: 1975, estilo: "Heavy Metal", icon: "🤘" },
-        { nombre: "Metallica", pais: "🇺🇸 Estados Unidos", fundacion: 1981, estilo: "Thrash Metal", icon: "⚡" },
-        { nombre: "Black Sabbath", pais: "🇬🇧 Reino Unido", fundacion: 1968, estilo: "Heavy Metal", icon: "💀" },
-        { nombre: "Judas Priest", pais: "🇬🇧 Reino Unido", fundacion: 1969, estilo: "Heavy Metal", icon: "🔨" },
-        { nombre: "Slayer", pais: "🇺🇸 Estados Unidos", fundacion: 1981, estilo: "Thrash Metal", icon: "🔥" },
-        { nombre: "Megadeth", pais: "🇺🇸 Estados Unidos", fundacion: 1983, estilo: "Thrash Metal", icon: "💣" },
-        { nombre: "Pantera", pais: "🇺🇸 Estados Unidos", fundacion: 1981, estilo: "Groove Metal", icon: "🐂" },
-        { nombre: "Motorhead", pais: "🇬🇧 Reino Unido", fundacion: 1975, estilo: "Speed Metal", icon: "🎰" },
-        { nombre: "Dio", pais: "🇺🇸 Estados Unidos", fundacion: 1982, estilo: "Heavy Metal", icon: "🐉" },
-        { nombre: "Anthrax", pais: "🇺🇸 Estados Unidos", fundacion: 1981, estilo: "Thrash Metal", icon: "☢️" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "900px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>🤘 Bandas Legendarias</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "15px", marginTop: "20px" }}>
-                {bandas.map(b => (
-                    <div key={b.nombre} style={{ background: "#1a1a1a", border: "1px solid #ff0000", padding: "20px", borderRadius: "10px" }}>
-                        <div style={{ fontSize: "35px" }}>{b.icon}</div>
-                        <h3 style={{ color: "#ff0000" }}>{b.nombre}</h3>
-                        <p style={{ color: "#aaa", fontSize: "13px" }}>{b.pais}</p>
-                        <p style={{ color: "#aaa", fontSize: "12px" }}>Fundación: {b.fundacion}</p>
-                        <p style={{ color: "#ff4444", fontSize: "12px" }}>{b.estilo}</p>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-function Subgeneros() {
-    const generos = [
-        { nombre: "Thrash Metal", icon: "⚡", origen: "EEUU/Alemania", bandas: "Metallica, Slayer" },
-        { nombre: "Death Metal", icon: "💀", origen: "EEUU/Suecia", bandas: "Death, Morbid Angel" },
-        { nombre: "Black Metal", icon: "🌑", origen: "Noruega", bandas: "Mayhem, Burzum" },
-        { nombre: "Power Metal", icon: "🗡️", origen: "Alemania", bandas: "Helloween, Blind Guardian" },
-        { nombre: "Doom Metal", icon: "🏚️", origen: "Reino Unido", bandas: "Candlemass, My Dying Bride" },
-        { nombre: "Speed Metal", icon: "🚀", origen: "Reino Unido", bandas: "Motorhead" },
-        { nombre: "Progressive Metal", icon: "🎸", origen: "EEUU", bandas: "Dream Theater" },
-        { nombre: "Folk Metal", icon: "🌿", origen: "Finlandia", bandas: "Korpiklaani" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "900px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>🎸 Subgéneros del Metal</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "12px", marginTop: "20px" }}>
-                {generos.map(g => (
-                    <div key={g.nombre} style={{ background: "#1a1a1a", border: "1px solid #444", padding: "15px", borderRadius: "10px" }}>
-                        <div style={{ fontSize: "30px" }}>{g.icon}</div>
-                        <h4 style={{ color: "#ff0000" }}>{g.nombre}</h4>
-                        <p style={{ color: "#aaa", fontSize: "11px" }}>{g.origen}</p>
-                        <p style={{ color: "#666", fontSize: "11px" }}>{g.bandas}</p>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-function Albumes() {
-    const albumes = [
-        { titulo: "Master of Puppets", banda: "Metallica", año: 1986, icon: "🤘" },
-        { titulo: "Paranoid", banda: "Black Sabbath", año: 1970, icon: "💀" },
-        { titulo: "The Number of the Beast", banda: "Iron Maiden", año: 1982, icon: "🔢" },
-        { titulo: "Reign in Blood", banda: "Slayer", año: 1986, icon: "🩸" },
-        { titulo: "Rust in Peace", banda: "Megadeth", año: 1990, icon: "☠️" },
-        { titulo: "British Steel", banda: "Judas Priest", año: 1980, icon: "🔩" },
-        { titulo: "Vulgar Display of Power", banda: "Pantera", año: 1992, icon: "👊" },
-        { titulo: "Ace of Spades", banda: "Motorhead", año: 1980, icon: "♠️" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "800px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>📀 Álbumes Clásicos</h2>
-            {albumes.map(a => (
-                <div key={a.titulo} style={{ background: "#1a1a1a", border: "1px solid #444", padding: "15px", borderRadius: "10px", marginBottom: "10px", display: "flex", alignItems: "center", gap: "15px" }}>
-                    <span style={{ fontSize: "30px" }}>{a.icon}</span>
-                    <div style={{ flex: 1 }}>
-                        <div style={{ color: "#ff0000", fontWeight: "bold" }}>{a.titulo}</div>
-                        <div style={{ color: "#aaa", fontSize: "13px" }}>{a.banda} - {a.año}</div>
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function Canciones() {
-    const canciones = [
-        { titulo: "Enter Sandman", banda: "Metallica", año: 1991 },
-        { titulo: "Hallowed Be Thy Name", banda: "Iron Maiden", año: 1982 },
-        { titulo: "Ace of Spades", banda: "Motorhead", año: 1980 },
-        { titulo: "Raining Blood", banda: "Slayer", año: 1986 },
-        { titulo: "Holy Diver", banda: "Dio", año: 1983 },
-        { titulo: "Breaking the Law", banda: "Judas Priest", año: 1980 },
-        { titulo: "Symphony of Destruction", banda: "Megadeth", año: 1992 },
-        { titulo: "Walk", banda: "Pantera", año: 1992 },
-        { titulo: "Iron Man", banda: "Black Sabbath", año: 1970 },
-        { titulo: "Madhouse", banda: "Anthrax", año: 1985 }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>🎵 Canciones Icónicas</h2>
-            {canciones.map((c, i) => (
-                <div key={c.titulo} style={{ background: "#1a1a1a", padding: "12px", borderRadius: "8px", marginBottom: "8px", display: "flex", alignItems: "center", gap: "12px" }}>
-                    <span style={{ color: "#ff0000", fontWeight: "bold" }}>{i + 1}</span>
-                    <span style={{ color: "#fff" }}>{c.titulo}</span>
-                    <span style={{ color: "#aaa", fontSize: "12px", marginLeft: "auto" }}>{c.banda} · {c.año}</span>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function Guitarristas() {
-    const guitarristas = [
-        { nombre: "Tony Iommi", banda: "Black Sabbath", icon: "🤘", datos: "Padre del Heavy Metal" },
-        { nombre: "Kirk Hammett", banda: "Metallica", icon: "⚡", datos: "Solos legendarios" },
-        { nombre: "Dave Mustaine", banda: "Megadeth", icon: "🎸", datos: "Fundador de Megadeth" },
-        { nombre: "Kerry King", banda: "Slayer", icon: "🔥", datos: "Riffs agresivos" },
-        { nombre: "Dimebag Darrell", banda: "Pantera", icon: "💔", datos: "Groove Metal" },
-        { nombre: "Glenn Tipton", banda: "Judas Priest", icon: "🔨", datos: "Dobles guitarras" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>🎸 Guitarristas Legendarios</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "12px" }}>
-                {guitarristas.map(g => (
-                    <div key={g.nombre} style={{ background: "#1a1a1a", padding: "15px", borderRadius: "10px", textAlign: "center" }}>
-                        <div style={{ fontSize: "35px" }}>{g.icon}</div>
-                        <h4 style={{ color: "#ff0000" }}>{g.nombre}</h4>
-                        <p style={{ color: "#aaa", fontSize: "12px" }}>{g.banda}</p>
-                        <p style={{ color: "#666", fontSize: "11px" }}>{g.datos}</p>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-function Vocalistas() {
-    const vocalistas = [
-        { nombre: "Bruce Dickinson", banda: "Iron Maiden", icon: "🎤" },
-        { nombre: "Ronnie James Dio", banda: "Dio / Black Sabbath", icon: "🤘" },
-        { nombre: "Rob Halford", banda: "Judas Priest", icon: "📢" },
-        { nombre: "James Hetfield", banda: "Metallica", icon: "⚡" },
-        { nombre: "Ozzy Osbourne", banda: "Black Sabbath", icon: "🦇" },
-        { nombre: "Tom Araya", banda: "Slayer", icon: "🔥" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>🎤 Voces del Metal</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "12px" }}>
-                {vocalistas.map(v => (
-                    <div key={v.nombre} style={{ background: "#1a1a1a", padding: "15px", borderRadius: "10px", textAlign: "center" }}>
-                        <div style={{ fontSize: "35px" }}>{v.icon}</div>
-                        <h4 style={{ color: "#ff0000" }}>{v.nombre}</h4>
-                        <p style={{ color: "#aaa", fontSize: "12px" }}>{v.banda}</p>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-function Festivales() {
-    const festivales = [
-        { nombre: "Wacken Open Air", pais: "🇩🇪 Alemania", icon: "🎪" },
-        { nombre: "Hellfest", pais: "🇫🇷 Francia", icon: "🔥" },
-        { nombre: "Download Festival", pais: "🇬🇧 Reino Unido", icon: "🎸" },
-        { nombre: "Resurrection Fest", pais: "🇪🇸 España", icon: "☠️" },
-        { nombre: "Bloodstock", pais: "🇬🇧 Reino Unido", icon: "🩸" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>🎪 Festivales del Metal</h2>
-            {festivales.map(f => (
-                <div key={f.nombre} style={{ background: "#1a1a1a", padding: "15px", borderRadius: "10px", marginBottom: "8px", display: "flex", alignItems: "center", gap: "15px" }}>
-                    <span style={{ fontSize: "30px" }}>{f.icon}</span>
-                    <div style={{ flex: 1 }}>
-                        <div style={{ color: "#ff0000", fontWeight: "bold" }}>{f.nombre}</div>
-                        <div style={{ color: "#aaa", fontSize: "13px" }}>{f.pais}</div>
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function Videos() {
-    const videos = [
-        { titulo: "Some Kind of Monster", tipo: "Documental", banda: "Metallica" },
-        { titulo: "Flight 666", tipo: "Documental", banda: "Iron Maiden" },
-        { titulo: "Until The Light Takes Us", tipo: "Documental", banda: "Black Metal" },
-        { titulo: "Metal: A Headbangers Journey", tipo: "Documental", banda: "Varios" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>📺 Documentales</h2>
-            {videos.map(v => (
-                <div key={v.titulo} style={{ background: "#1a1a1a", padding: "15px", borderRadius: "10px", marginBottom: "8px" }}>
-                    <div style={{ color: "#ff0000", fontWeight: "bold" }}>{v.titulo}</div>
-                    <div style={{ color: "#aaa", fontSize: "13px" }}>{v.tipo} · {v.banda}</div>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function Playlists() {
-    const playlists = [
-        { nombre: "Clásicos del Metal", canciones: 50, icon: "🤘" },
-        { nombre: "Metal Español", canciones: 30, icon: "🇪🇸" },
-        { nombre: "Metal Extremo", canciones: 40, icon: "💀" },
-        { nombre: "Power Metal Épico", canciones: 35, icon: "🗡️" },
-        { nombre: "Ballads del Metal", canciones: 25, icon: "💔" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>🎧 Playlists</h2>
-            {playlists.map(p => (
-                <div key={p.nombre} style={{ background: "#1a1a1a", padding: "15px", borderRadius: "10px", marginBottom: "8px", display: "flex", alignItems: "center", gap: "12px" }}>
-                    <span style={{ fontSize: "25px" }}>{p.icon}</span>
-                    <span style={{ color: "#fff" }}>{p.nombre}</span>
-                    <span style={{ color: "#666", fontSize: "12px", marginLeft: "auto" }}>{p.canciones} canciones</span>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function MetalEspanol() {
-    const bandas = [
-        { nombre: "Mago de Oz", estilo: "Folk Metal", icon: "🧙" },
-        { nombre: "Saratoga", estilo: "Heavy Metal", icon: "🎸" },
-        { nombre: "Barón Rojo", estilo: "Heavy Metal", icon: "🔴" },
-        { nombre: "Obús", estilo: "Heavy Metal", icon: "🚇" },
-        { nombre: "Ángeles del Infierno", estilo: "Heavy Metal", icon: "😈" }
-    ];
-    return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: "#ff0000" }}>🇪🇸 Metal Español</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "12px" }}>
-                {bandas.map(b => (
-                    <div key={b.nombre} style={{ background: "#1a1a1a", padding: "15px", borderRadius: "10px", textAlign: "center" }}>
-                        <div style={{ fontSize: "30px" }}>{b.icon}</div>
-                        <h4 style={{ color: "#ff0000" }}>{b.nombre}</h4>
-                        <p style={{ color: "#aaa", fontSize: "12px" }}>{b.estilo}</p>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-// ============ FOOTER ============
 function Footer() {
-    return (
-        <footer style={{ background: "#000", color: "#fff", padding: "25px 20px 10px", marginTop: "40px", borderTop: "2px solid #ff0000" }}>
-            <div style={{ maxWidth: "900px", margin: "0 auto", textAlign: "center" }}>
-                <div style={{ display: "flex", justifyContent: "center", gap: "15px", flexWrap: "wrap", marginBottom: "12px", fontSize: "12px" }}>
-                    <a href="https://unique-biscochitos-31bcea.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#ff0000", textDecoration: "none" }}>🌐 Manuel Casimiro Carrasco</a>
-                    <a href="https://thriving-otter-cc1e25.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#ff0000", textDecoration: "none" }}>💻 Urukais KLick</a>
-                    <a href="https://rad-dolphin-182dfb.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#ff0000", textDecoration: "none" }}>✨ Guardianes Silenciosos</a>
-                </div>
-                <p style={{ fontSize: "10px", color: "#666", margin: 0 }}>© {new Date().getFullYear()} El Heavy Metal - Manuel Casimiro Carrasco - Reus, Tarragona</p>
-            </div>
-        </footer>
-    );
-}
-
-// ============ MAIN ============
-function MainApp({ user, logout }) {
-    const menu = [
-        { path: "/", icon: "🏠", name: "Inicio" },
-        { path: "/bandas", icon: "🤘", name: "Bandas" },
-        { path: "/subgeneros", icon: "🎸", name: "Subgéneros" },
-        { path: "/albumes", icon: "📀", name: "Álbumes" },
-        { path: "/canciones", icon: "🎵", name: "Canciones" },
-        { path: "/guitarristas", icon: "🎸", name: "Guitarristas" },
-        { path: "/vocalistas", icon: "🎤", name: "Vocalistas" },
-        { path: "/festivales", icon: "🎪", name: "Festivales" },
-        { path: "/videos", icon: "📺", name: "Videos" },
-        { path: "/playlists", icon: "🎧", name: "Playlists" },
-        { path: "/metal-espanol", icon: "🇪🇸", name: "Metal Español" }
-    ];
-    return (
-        <div style={{ minHeight: "100vh", background: "#0a0a0a", fontFamily: "Arial", display: "flex", flexDirection: "column" }}>
-            <nav style={{ background: "#111", padding: "10px 15px", display: "flex", gap: "5px", flexWrap: "wrap", alignItems: "center", borderBottom: "2px solid #ff0000", position: "sticky", top: 0, zIndex: 100 }}>
-                {menu.map(m => <Link key={m.path} to={m.path} style={{ padding: "7px 10px", borderRadius: "20px", textDecoration: "none", color: "#fff", background: "#1a1a1a", fontSize: "12px", border: "1px solid #333" }}>{m.icon} {m.name}</Link>)}
-                <span style={{ marginLeft: "auto", fontSize: "12px", color: "#aaa" }}>🤘 {user?.username}</span>
-                <button onClick={logout} style={{ padding: "5px 10px", background: "#ff0000", color: "#fff", border: "none", borderRadius: "15px", cursor: "pointer", fontSize: "11px" }}>Salir</button>
-            </nav>
-            <div style={{ flex: 1, padding: "20px" }}>
-                <Routes>
-                    <Route path="/" element={<Inicio user={user} />} />
-                    <Route path="/bandas" element={<Bandas />} />
-                    <Route path="/subgeneros" element={<Subgeneros />} />
-                    <Route path="/albumes" element={<Albumes />} />
-                    <Route path="/canciones" element={<Canciones />} />
-                    <Route path="/guitarristas" element={<Guitarristas />} />
-                    <Route path="/vocalistas" element={<Vocalistas />} />
-                    <Route path="/festivales" element={<Festivales />} />
-                    <Route path="/videos" element={<Videos />} />
-                    <Route path="/playlists" element={<Playlists />} />
-                    <Route path="/metal-espanol" element={<MetalEspanol />} />
-                </Routes>
-            </div>
-            <Footer />
+  return (
+    <footer className="site-footer">
+      <div className="footer-top">
+        <Link className="footer-brand" to="/">
+          <span className="brand-mark" aria-hidden="true">HM</span>
+          <span>EL HEAVY METAL</span>
+        </Link>
+        <p>Una guía para escuchar, descubrir y vivir la música pesada.</p>
+        <Link className="back-to-top" to="/" aria-label="Volver al inicio">↑</Link>
+      </div>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} El Heavy Metal · Manuel Casimiro Carrasco · Reus, Tarragona</span>
+        <div className="footer-projects" aria-label="Otros proyectos">
+          <a href="https://unique-biscochitos-31bcea.netlify.app/" target="_blank" rel="noopener noreferrer">Manuel Casimiro Carrasco</a>
+          <a href="https://thriving-otter-cc1e25.netlify.app/" target="_blank" rel="noopener noreferrer">Urukais KLick</a>
+          <a href="https://rad-dolphin-182dfb.netlify.app/" target="_blank" rel="noopener noreferrer">Guardianes Silenciosos</a>
         </div>
-    );
+        <span>HECHO PARA ESCUCHARSE FUERTE <span className="footer-star" aria-hidden="true">✳</span></span>
+      </div>
+    </footer>
+  );
 }
 
-function App() {
-    const { user, logout, loading } = useAuth();
-    if (loading) return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", background: "#0a0a0a", fontSize: "60px" }}>🎸</div>;
-    return (
-        <Router>
-            <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/registro" element={<Register />} />
-                <Route path="/*" element={user ? <MainApp user={user} logout={logout} /> : <Login />} />
-            </Routes>
-        </Router>
-    );
+function HomePage() {
+  const navigate = useNavigate();
+  const [search, setSearch] = React.useState("");
+  const { favorites, toggleFavorite } = useFavorites();
+  const quickSections = sections.slice(0, 5);
+
+  const submitSearch = (event) => {
+    event.preventDefault();
+    const query = search.trim();
+    navigate(query ? `/explorar?q=${encodeURIComponent(query)}` : "/explorar");
+  };
+
+  return (
+    <>
+      <section className="hero page-gutter">
+        <div className="hero-copy">
+          <p className="eyebrow"><span className="eyebrow-line" />ARCHIVO ABIERTO · VOLUMEN 01</p>
+          <h1>El ruido<br />también tiene <em>historia.</em></h1>
+          <p className="hero-intro">
+            Bandas, discos y escenas que hicieron del heavy metal mucho más que música. Entra, explora y encuentra tu próximo riff favorito.
+          </p>
+          <div className="hero-actions">
+            <Link className="button button-primary" to="/explorar">Explorar el archivo <span aria-hidden="true">↗</span></Link>
+            <Link className="button button-quiet" to="/subgeneros">Encuentra tu sonido <span aria-hidden="true">↓</span></Link>
+          </div>
+          <form className="hero-search" onSubmit={submitSearch} role="search">
+            <label className="visually-hidden" htmlFor="hero-search">Buscar bandas, discos o estilos</label>
+            <span className="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="hero-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Busca una banda, un disco, un estilo…"
+            />
+            <button type="submit" aria-label="Buscar">↗</button>
+          </form>
+          <div className="hero-footnote"><span className="status-dot" /> 10 secciones · sin bajar el volumen</div>
+        </div>
+
+        <div className="hero-visual" role="img" aria-label="Ilustración decorativa de una portada de metal y un disco de vinilo">
+          <div className="hero-visual-label">PARA ESCUCHAR DE PRINCIPIO A FIN</div>
+          <div className="vinyl-record"><span className="vinyl-label">HM<br /><small>33⅓ RPM</small></span></div>
+          <div className="hero-sleeve">
+            <span className="sleeve-top">EL ARCHIVO · 01</span>
+            <span className="sleeve-symbol" aria-hidden="true">✳</span>
+            <span className="sleeve-title">HEAVY<br />METAL</span>
+            <span className="sleeve-bottom">RIFFS QUE CAMBIARON TODO</span>
+          </div>
+          <span className="hero-sticker">SUBE<br />EL<br />VOLUMEN</span>
+          <span className="hero-orbit orbit-one" />
+          <span className="hero-orbit orbit-two" />
+          <div className="visual-caption"><span>SONIDO · MEMORIA · COMUNIDAD</span><span>001 / 010</span></div>
+        </div>
+      </section>
+
+      <section className="ticker" aria-label="Temas del archivo">
+        <div className="ticker-track">
+          <span>BANDAS</span><b>✳</b><span>DISCOS</span><b>✳</b><span>RIFFS</span><b>✳</b><span>SUBGÉNEROS</span><b>✳</b><span>ESCENA</span><b>✳</b>
+          <span aria-hidden="true">BANDAS</span><b aria-hidden="true">✳</b><span aria-hidden="true">DISCOS</span><b aria-hidden="true">✳</b><span aria-hidden="true">RIFFS</span><b aria-hidden="true">✳</b><span aria-hidden="true">SUBGÉNEROS</span><b aria-hidden="true">✳</b><span aria-hidden="true">ESCENA</span><b aria-hidden="true">✳</b>
+        </div>
+      </section>
+
+      <section className="home-section page-gutter">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">UNA PRIMERA ESCUCHA</p>
+            <h2>Empieza por <em>los esenciales.</em></h2>
+          </div>
+          <Link className="inline-link" to="/albumes">Ver todos los discos <span aria-hidden="true">↗</span></Link>
+        </div>
+        <div className="catalog-grid featured-grid">
+          {featuredItems.map((item, index) => (
+            <CatalogCard
+              key={item.id}
+              item={item}
+              index={index}
+              isFavorite={favorites.includes(item.id)}
+              onToggleFavorite={toggleFavorite}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="statement-band page-gutter">
+        <div className="statement-copy">
+          <p className="eyebrow">MUCHOS CAMINOS, UN MISMO RUIDO</p>
+          <h2>¿Qué te pide<br />el <em>amplificador?</em></h2>
+          <p>Encuentra un sonido que te mueva. Del riff más clásico a los territorios más extremos.</p>
+          <Link className="button button-light" to="/subgeneros">Explorar subgéneros <span aria-hidden="true">↗</span></Link>
+        </div>
+        <div className="genre-list">
+          {sections[1].items.slice(0, 5).map((genre, index) => (
+            <Link className="genre-row" to="/subgeneros" key={genre.id}>
+              <span className="genre-number">0{index + 1}</span>
+              <span className="genre-name">{genre.title}</span>
+              <span className="genre-icon" aria-hidden="true">{genre.icon}</span>
+              <span className="genre-arrow" aria-hidden="true">↗</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section page-gutter library-section">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">UN ARCHIVO PARA PERDERSE</p>
+            <h2>Explora a tu <em>manera.</em></h2>
+          </div>
+          <Link className="inline-link" to="/explorar">Todo el archivo <span aria-hidden="true">↗</span></Link>
+        </div>
+        <div className="section-directory">
+          {sections.map((section, index) => (
+            <Link className="directory-row" to={section.path} key={section.id}>
+              <span className="directory-number">{String(index + 1).padStart(2, "0")}</span>
+              <span className="directory-title">{section.label}</span>
+              <span className="directory-description">{section.description}</span>
+              <span className="directory-count">{String(section.items.length).padStart(2, "0")}</span>
+              <span className="directory-arrow" aria-hidden="true">↗</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="closing-note page-gutter">
+        <span className="closing-mark" aria-hidden="true">✳</span>
+        <p>La música cambia.<br /><em>El volumen queda.</em></p>
+        <Link to="/favoritos" className="button button-quiet">Tu colección <span aria-hidden="true">↗</span></Link>
+      </section>
+    </>
+  );
 }
 
-function AppWrapper() {
-    return <AuthProvider><App /></AuthProvider>;
+function CatalogPage({ section, mode = "section" }) {
+  const { favorites, toggleFavorite } = useFavorites();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [query, setQuery] = React.useState(searchParams.get("q") || "");
+
+  React.useEffect(() => {
+    setQuery(searchParams.get("q") || "");
+  }, [searchParams]);
+
+  const sourceItems = mode === "favorites"
+    ? allItems.filter((item) => favorites.includes(item.id))
+    : mode === "all"
+      ? allItems
+      : section.items;
+  const normalizedQuery = query.trim().toLocaleLowerCase("es");
+  const visibleItems = sourceItems.filter((item) =>
+    [item.title, item.meta, item.category, item.description]
+      .join(" ")
+      .toLocaleLowerCase("es")
+      .includes(normalizedQuery)
+  );
+
+  const page = mode === "favorites"
+    ? {
+        label: "TU COLECCIÓN",
+        title: "Lo que te hace vibrar.",
+        description: "Guarda bandas, discos y canciones con el corazón. Esta colección se queda en este navegador.",
+        countLabel: "guardados"
+      }
+    : mode === "all"
+      ? {
+          label: "EL ARCHIVO",
+          title: "Todo el universo del metal.",
+          description: "Una biblioteca abierta para explorar bandas, discos, canciones y escenas a tu propio ritmo.",
+          countLabel: "entradas"
+        }
+      : {
+          label: section.eyebrow,
+          title: section.title,
+          description: section.description,
+          countLabel: "entradas"
+        };
+
+  const updateQuery = (value) => {
+    setQuery(value);
+    const next = new URLSearchParams(searchParams);
+    if (value.trim()) next.set("q", value.trim());
+    else next.delete("q");
+    setSearchParams(next, { replace: true });
+  };
+
+  return (
+    <div className="catalog-page page-gutter">
+      <div className="catalog-intro">
+        <p className="eyebrow"><span className="eyebrow-line" />{page.label}</p>
+        <h1>{page.title}</h1>
+        <p className="catalog-lede">{page.description}</p>
+        <div className="catalog-count"><span>{String(sourceItems.length).padStart(2, "0")}</span> {page.countLabel}</div>
+      </div>
+
+      <div className="catalog-toolbar">
+        <label className="catalog-search">
+          <span aria-hidden="true">⌕</span>
+          <span className="visually-hidden">Filtrar el catálogo</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => updateQuery(event.target.value)}
+            placeholder="Filtrar por nombre, estilo o lugar…"
+          />
+          {query && <button type="button" onClick={() => updateQuery("")} aria-label="Borrar búsqueda">×</button>}
+        </label>
+        <span className="result-count">{visibleItems.length} {visibleItems.length === 1 ? "resultado" : "resultados"}</span>
+      </div>
+
+      {visibleItems.length > 0 ? (
+        <div className="catalog-grid">
+          {visibleItems.map((item, index) => (
+            <CatalogCard
+              key={item.id}
+              item={item}
+              index={index}
+              isFavorite={favorites.includes(item.id)}
+              onToggleFavorite={toggleFavorite}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="empty-state">
+          <span aria-hidden="true">{mode === "favorites" && !query ? "♡" : "⌕"}</span>
+          <h2>{mode === "favorites" && !query ? "Todavía no hay favoritos." : "No encontramos ese riff."}</h2>
+          <p>{mode === "favorites" && !query ? "Guarda cualquier tarjeta con el corazón y aparecerá aquí." : "Prueba con otro nombre o borra el filtro."}</p>
+          {mode === "favorites" && !query && <Link className="button button-primary" to="/explorar">Explorar el archivo <span aria-hidden="true">↗</span></Link>}
+          {query && <button className="button button-quiet" type="button" onClick={() => updateQuery("")}>Borrar búsqueda</button>}
+        </div>
+      )}
+    </div>
+  );
 }
 
-export default AppWrapper;
+function CatalogCard({ item, index, isFavorite, onToggleFavorite }) {
+  return (
+    <article className="catalog-card">
+      <div className={`card-art theme-${item.accent || "ember"}`} aria-hidden="true">
+        <span className="card-art-kicker">EL ARCHIVO · {String(index + 1).padStart(2, "0")}</span>
+        <span className="card-art-symbol">{item.icon}</span>
+        <span className="card-art-type">{item.category}</span>
+        <span className="card-art-ring" />
+      </div>
+      <div className="card-body">
+        <div className="card-meta-row">
+          <span className="card-meta">{item.meta}</span>
+          <button
+            className={`heart-button${isFavorite ? " is-saved" : ""}`}
+            type="button"
+            aria-label={isFavorite ? `Quitar ${item.title} de guardados` : `Guardar ${item.title}`}
+            aria-pressed={isFavorite}
+            onClick={() => onToggleFavorite(item.id)}
+          >
+            {isFavorite ? "♥" : "♡"}
+          </button>
+        </div>
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+      </div>
+    </article>
+  );
+}
+
+function AuthPage({ mode }) {
+  const { user, login, register } = useAuth();
+  const navigate = useNavigate();
+  const isRegister = mode === "register";
+  const [username, setUsername] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState("");
+  const [submitting, setSubmitting] = React.useState(false);
+
+  React.useEffect(() => {
+    if (user) navigate("/", { replace: true });
+  }, [user, navigate]);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      if (isRegister) await register(username, email, password);
+      else await login(email, password);
+      navigate("/", { replace: true });
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="auth-wrap page-gutter">
+      <div className="auth-art">
+        <span className="eyebrow">EL ARCHIVO ES TUYO</span>
+        <span className="auth-art-mark" aria-hidden="true">✳</span>
+        <p>Guarda tus<br /><em>hallazgos.</em></p>
+        <span className="auth-art-note">BANDAS · DISCOS · RIFFS</span>
+      </div>
+      <div className="auth-panel">
+        <Link to="/" className="back-link">← Volver al archivo</Link>
+        <p className="eyebrow">{isRegister ? "NUEVA CUENTA" : "QUÉ BUENO VERTE"}</p>
+        <h1>{isRegister ? "Únete al ruido." : "Vuelve a entrar."}</h1>
+        <p className="auth-description">
+          {isRegister ? "Crea una cuenta para iniciar sesión y seguir explorando." : "Inicia sesión para volver a tu cuenta."}
+        </p>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <form className="auth-form" onSubmit={submit}>
+          {isRegister && (
+            <label>
+              <span>Nombre de usuario</span>
+              <input
+                type="text"
+                name="username"
+                autoComplete="username"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                minLength="2"
+                maxLength="50"
+                required
+              />
+            </label>
+          )}
+          <label>
+            <span>Correo electrónico</span>
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              maxLength="255"
+              required
+            />
+          </label>
+          <label>
+            <span>Contraseña</span>
+            <input
+              type="password"
+              name="password"
+              autoComplete={isRegister ? "new-password" : "current-password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={isRegister ? "8" : undefined}
+              maxLength="72"
+              required
+            />
+            {isRegister && <small>Al menos 8 caracteres.</small>}
+          </label>
+          <button className="button button-primary auth-submit" type="submit" disabled={submitting}>
+            {submitting ? "Un momento…" : isRegister ? "Crear cuenta" : "Entrar"}
+            {!submitting && <span aria-hidden="true">↗</span>}
+          </button>
+        </form>
+        <p className="auth-switch">
+          {isRegister ? "¿Ya tienes cuenta?" : "¿Todavía no tienes cuenta?"}{" "}
+          <Link to={isRegister ? "/login" : "/registro"}>{isRegister ? "Inicia sesión" : "Regístrate"}</Link>
+        </p>
+        <p className="auth-footnote">Puedes explorar todo el archivo sin iniciar sesión.</p>
+      </div>
+    </section>
+  );
+}
+
+function NotFound() {
+  return (
+    <section className="not-found page-gutter">
+      <p className="eyebrow">404 · PISTA PERDIDA</p>
+      <h1>Este riff<br /><em>no está aquí.</em></h1>
+      <p>La página que buscas no existe o ha cambiado de sitio.</p>
+      <Link className="button button-primary" to="/">Volver al inicio <span aria-hidden="true">↗</span></Link>
+    </section>
+  );
+}
+
+function AppRoutes() {
+  const { loading } = useAuth();
+
+  if (loading) {
+    return <div className="app-loading" role="status" aria-label="Cargando"><span>HM</span></div>;
+  }
+
+  return (
+    <FavoritesProvider>
+      <Routes>
+        <Route element={<SiteLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/explorar" element={<CatalogPage mode="all" />} />
+          <Route path="/favoritos" element={<CatalogPage mode="favorites" />} />
+          {sections.map((section) => (
+            <Route key={section.id} path={section.path} element={<CatalogPage section={section} />} />
+          ))}
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/registro" element={<AuthPage mode="register" />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </FavoritesProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
