@@ -1,12 +1,17 @@
 services:
   - type: web
-    name: heavy-metal-backend
+    name: el-heavy-metal
     runtime: node
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: node src/server.js
+    plan: free
+    buildCommand: npm ci --prefix frontend && npm run build --prefix frontend && npm ci --prefix backend --omit=dev
+    startCommand: npm --prefix backend start
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
       - key: JWT_SECRET
-        value: metal_secret_2026
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "false"

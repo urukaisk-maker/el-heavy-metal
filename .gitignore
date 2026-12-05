@@ -1,0 +1,26 @@
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build outputs and logs
+frontend/dist/
+backend/coverage/
+coverage/
+*.log
+npm-debug.log*
+
+# Local tooling
+.DS_Store
+.vscode/
+.idea/
+
+# User-downloadable bundles
+*.zip
