@@ -1,6 +1,6 @@
 # El Heavy Metal
 
-Guía interactiva en español para explorar bandas, discos, subgéneros y la escena del heavy metal, ahora con una búsqueda musical en tiempo real y una estética cyber-metal inspirada en anime.
+Guía interactiva en español para explorar bandas, discos, subgéneros y la escena del heavy metal, ahora con una búsqueda musical en tiempo real y una estética cyber-metal inspirada en anime. La sección **Bandas** reúne 30 grupos de distintas escenas y estilos; cada uno tiene una insignia vectorial original, no oficial.
 
 ## Música: API y vistas previas
 
@@ -25,7 +25,7 @@ Necesitas Node.js 22.12 o posterior y PostgreSQL. Crea una base `heavy_metal`, c
 ```bash
 npm ci --prefix backend
 npm ci --prefix frontend
-npm test --prefix backend
+make test
 ```
 
 En dos terminales desde la raíz del proyecto:
@@ -50,7 +50,7 @@ La web de desarrollo se sirve en [http://localhost:3000](http://localhost:3000).
 
 - `make install` — instala dependencias.
 - `make build` — compila la web de producción.
-- `make test` — ejecuta las pruebas de la API.
+- `make test` — ejecuta las pruebas del backend y del catálogo de bandas.
 - `make docker-up` — construye y arranca el entorno local.
 
 ## Seguridad

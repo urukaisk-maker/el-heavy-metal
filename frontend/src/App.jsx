@@ -10,6 +10,7 @@ import {
   useSearchParams
 } from "react-router-dom";
 import { allItems, featuredItems, sections } from "./data";
+import BandEmblem from "./BandEmblem";
 
 const EMPTY_FAVORITES = [];
 const AuthContext = React.createContext(null);
@@ -635,8 +636,8 @@ function CatalogCard({ item, index, isFavorite, onToggleFavorite }) {
   return (
     <article className="catalog-card">
       <div className={`card-art theme-${item.accent || "ember"}`} aria-hidden="true">
-        <span className="card-art-kicker">EL ARCHIVO · {String(index + 1).padStart(2, "0")}</span>
-        <span className="card-art-symbol">{item.icon}</span>
+        <span className="card-art-kicker">{item.emblem ? "INSIGNIA" : "EL ARCHIVO"} · {String(index + 1).padStart(2, "0")}</span>
+        {item.emblem ? <BandEmblem band={item} /> : <span className="card-art-symbol">{item.icon}</span>}
         <span className="card-art-type">{item.category}</span>
         <span className="card-art-ring" />
       </div>
