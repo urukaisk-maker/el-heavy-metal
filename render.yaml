@@ -15,3 +15,5 @@ services:
         sync: false
       - key: DATABASE_SSL
         value: "false"
+      - key: FORCE_HTTPS
+        value: "true"

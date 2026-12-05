@@ -150,6 +150,7 @@ function Header() {
   const { favorites } = useFavorites();
   const primaryLinks = [
     { to: "/explorar", label: "Explorar" },
+    { to: "/musica", label: "Música" },
     { to: "/bandas", label: "Bandas" },
     { to: "/subgeneros", label: "Subgéneros" },
     { to: "/albumes", label: "Discos" },
@@ -240,7 +241,6 @@ function HomePage() {
   const navigate = useNavigate();
   const [search, setSearch] = React.useState("");
   const { favorites, toggleFavorite } = useFavorites();
-  const quickSections = sections.slice(0, 5);
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -276,19 +276,25 @@ function HomePage() {
           <div className="hero-footnote"><span className="status-dot" /> 10 secciones · sin bajar el volumen</div>
         </div>
 
-        <div className="hero-visual" role="img" aria-label="Ilustración decorativa de una portada de metal y un disco de vinilo">
-          <div className="hero-visual-label">PARA ESCUCHAR DE PRINCIPIO A FIN</div>
-          <div className="vinyl-record"><span className="vinyl-label">HM<br /><small>33⅓ RPM</small></span></div>
-          <div className="hero-sleeve">
-            <span className="sleeve-top">EL ARCHIVO · 01</span>
-            <span className="sleeve-symbol" aria-hidden="true">✳</span>
-            <span className="sleeve-title">HEAVY<br />METAL</span>
-            <span className="sleeve-bottom">RIFFS QUE CAMBIARON TODO</span>
+        <div className="hero-visual">
+          <img
+            className="hero-anime-image"
+            src="/images/cybermetal-hero.jpg"
+            alt="Guitarrista de heavy metal de estética anime toca bajo una luna roja, entre rascacielos futuristas."
+            fetchPriority="high"
+          />
+          <div className="hero-image-vignette" aria-hidden="true" />
+          <div className="hero-visual-label" aria-hidden="true">FRECUENCIA · 666.0</div>
+          <div className="hero-hud-pill" aria-hidden="true"><span className="hud-dot" /> SEÑAL ACTIVA · 240 BPM</div>
+          <div className="hero-glass-panel" aria-hidden="true">
+            <span className="hud-label">EL ARCHIVO / FUTURO 01</span>
+            <strong>RUIDO<br />DEL FUTURO</strong>
+            <span className="hero-serial">BANDAS · RIFFS · REBELDÍA</span>
           </div>
-          <span className="hero-sticker">SUBE<br />EL<br />VOLUMEN</span>
-          <span className="hero-orbit orbit-one" />
-          <span className="hero-orbit orbit-two" />
-          <div className="visual-caption"><span>SONIDO · MEMORIA · COMUNIDAD</span><span>001 / 010</span></div>
+          <div className="hero-equalizer" aria-hidden="true">
+            {Array.from({ length: 16 }, (_, index) => <i key={index} />)}
+          </div>
+          <div className="visual-caption" aria-hidden="true"><span>CYBER METAL · ESCENA EN EXPANSIÓN</span><span>001 / 010</span></div>
         </div>
       </section>
 
@@ -469,6 +475,162 @@ function CatalogPage({ section, mode = "section" }) {
   );
 }
 
+const QUICK_MUSIC_SEARCHES = ["Iron Maiden", "Metallica", "Black Sabbath", "Mägo de Oz"];
+
+function MusicPage() {
+  const [query, setQuery] = React.useState("");
+  const [tracks, setTracks] = React.useState([]);
+  const [status, setStatus] = React.useState("idle");
+  const [error, setError] = React.useState("");
+  const requestRef = React.useRef(null);
+
+  React.useEffect(() => () => requestRef.current?.abort(), []);
+
+  const searchTracks = async (searchTerm) => {
+    const term = searchTerm.trim();
+    setQuery(term);
+    if (term.length < 2) {
+      setError("Escribe al menos dos caracteres para buscar.");
+      setStatus("error");
+      setTracks([]);
+      return;
+    }
+
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setStatus("loading");
+    setError("");
+
+    try {
+      const response = await fetch(`/api/music/search?q=${encodeURIComponent(term)}&limit=18`, {
+        signal: controller.signal,
+        headers: { Accept: "application/json" }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "No pudimos consultar el catálogo musical.");
+      setTracks(Array.isArray(data.results) ? data.results : []);
+      setStatus("ready");
+    } catch (requestError) {
+      if (requestError.name === "AbortError") return;
+      setError(requestError.message || "No se pudo conectar con el catálogo musical.");
+      setStatus("error");
+      setTracks([]);
+    }
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    searchTracks(query);
+  };
+
+  return (
+    <section className="music-page page-gutter">
+      <div className="music-intro">
+        <div className="music-intro-copy">
+          <p className="eyebrow"><span className="eyebrow-line" />SEÑAL MUSICAL · API EN VIVO</p>
+          <h1>Busca el <em>próximo riff.</em></h1>
+          <p>Consulta canciones reales, escucha una muestra de 30 segundos y salta a la ficha oficial. Sin claves ni cuentas de streaming.</p>
+          <form className="music-search-form" onSubmit={handleSubmit} role="search">
+            <label className="visually-hidden" htmlFor="music-search">Buscar canción, banda o álbum</label>
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="music-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Metallica, una canción o un disco…"
+              minLength="2"
+              maxLength="80"
+              required
+            />
+            <button className="button button-primary" type="submit" disabled={status === "loading"}>
+              {status === "loading" ? "Buscando…" : "Buscar"}<span aria-hidden="true">↗</span>
+            </button>
+          </form>
+          <div className="music-quick-searches" aria-label="Búsquedas sugeridas">
+            <span>PRUEBA</span>
+            {QUICK_MUSIC_SEARCHES.map((name) => (
+              <button key={name} type="button" onClick={() => searchTracks(name)} disabled={status === "loading"}>{name}</button>
+            ))}
+          </div>
+        </div>
+        <div className="music-signal-card" aria-hidden="true">
+          <div className="signal-orbit signal-orbit-a" />
+          <div className="signal-orbit signal-orbit-b" />
+          <span className="signal-topline">EL HEAVY METAL / MUSIC API</span>
+          <span className="signal-glyph">♫</span>
+          <div className="signal-bottomline"><span className="signal-dot" /> STREAM READY <span>ES-01</span></div>
+        </div>
+      </div>
+
+      <div className="music-api-note">
+        <span className="api-status"><span className={`status-dot${status === "error" ? " is-error" : ""}`} /> {status === "loading" ? "CONSULTANDO" : status === "ready" ? "CONECTADO" : status === "error" ? "SIN RESPUESTA" : "API LISTA"}</span>
+        <p>Resultados del iTunes Search API. Las muestras y enlaces de escucha pertenecen a Apple; el catálogo completo se abre allí.</p>
+      </div>
+
+      {status === "loading" && (
+        <div className="music-state" role="status"><span className="loading-equalizer" aria-hidden="true">▂ ▅ ▇ ▄ ▆</span> Buscando frecuencias…</div>
+      )}
+      {status === "error" && <div className="music-state music-error" role="alert">{error}</div>}
+      {status === "ready" && tracks.length === 0 && (
+        <div className="music-state">No encontramos resultados para «{query}». Prueba con otra banda o canción.</div>
+      )}
+      {status === "ready" && tracks.length > 0 && (
+        <div className="music-results-wrap">
+          <div className="music-results-heading">
+            <div><p className="eyebrow">FRECUENCIAS DETECTADAS</p><h2>{tracks.length} resultados <em>para “{query}”</em></h2></div>
+            <span className="music-provider">FUENTE · ITUNES SEARCH API</span>
+          </div>
+          <div className="music-results-grid">
+            {tracks.map((track, index) => <MusicTrackCard key={track.id} track={track} index={index} />)}
+          </div>
+        </div>
+      )}
+
+      {status === "idle" && (
+        <div className="music-idle-state">
+          <span className="music-idle-mark" aria-hidden="true">♫</span>
+          <h2>Elige una banda.<br /><em>Que empiece el ruido.</em></h2>
+          <p>Busca arriba o toca una de las frecuencias sugeridas.</p>
+        </div>
+      )}
+      <p className="music-legal-note">Las vistas previas, carátulas y enlaces se sirven desde Apple. El sitio no aloja ni redistribuye canciones completas.</p>
+    </section>
+  );
+}
+
+function MusicTrackCard({ track, index }) {
+  return (
+    <article className="music-track-card">
+      <div className="music-track-cover">
+        {track.artworkUrl ? (
+          <img src={track.artworkUrl} alt={`Portada de ${track.album}`} loading="lazy" referrerPolicy="no-referrer" />
+        ) : (
+          <div className="music-cover-placeholder" aria-hidden="true">HM</div>
+        )}
+        <span className="music-cover-index">SIGNAL / {String(index + 1).padStart(2, "0")}</span>
+      </div>
+      <div className="music-track-info">
+        <div className="music-track-kicker"><span>{track.genre || "METAL"}</span><span>{track.year || "AÑO N/D"}</span></div>
+        <h2>{track.title}</h2>
+        <p className="music-track-artist">{track.artist}</p>
+        <p className="music-track-album">{track.album}</p>
+        {track.previewUrl ? (
+          <audio className="music-audio" controls preload="none" src={track.previewUrl} aria-label={`Vista previa de ${track.title} de ${track.artist}`} />
+        ) : (
+          <p className="music-no-preview">VISTA PREVIA NO DISPONIBLE</p>
+        )}
+        {track.trackUrl && (
+          <a className="music-track-link" href={track.trackUrl} target="_blank" rel="noopener noreferrer">
+            Abrir ficha oficial <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
 function CatalogCard({ item, index, isFavorite, onToggleFavorite }) {
   return (
     <article className="catalog-card">
@@ -623,6 +785,7 @@ function AppRoutes() {
       <Routes>
         <Route element={<SiteLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/musica" element={<MusicPage />} />
           <Route path="/explorar" element={<CatalogPage mode="all" />} />
           <Route path="/favoritos" element={<CatalogPage mode="favorites" />} />
           {sections.map((section) => (
