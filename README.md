@@ -4,7 +4,7 @@ Guía interactiva en español para explorar bandas, discos, subgéneros y la esc
 
 ## Música: API y vistas previas
 
-La página **Música** consulta el iTunes Search API desde la API del backend (`GET /api/music/search?q=Iron%20Maiden`). No requiere una clave privada. Muestra resultados, carátulas, enlaces a Apple Music y las vistas previas que Apple tenga disponibles (normalmente fragmentos breves); no aloja ni reproduce canciones completas. El endpoint limita la longitud de la consulta, las peticiones y las URL multimedia permitidas.
+La página **Música** consulta el iTunes Search API desde la API del backend (`GET /api/music/search?q=Iron%20Maiden`). No requiere una clave privada. Muestra resultados, carátulas, enlaces a Apple Music y las vistas previas que Apple tenga disponibles (normalmente fragmentos breves); no aloja ni reproduce canciones completas. El endpoint limita la longitud de la consulta y las peticiones, valida los dominios multimedia permitidos y mantiene una caché breve de hasta 100 búsquedas durante dos minutos.
 
 ## Ejecutar en Garuda Linux u otro equipo con Docker
 

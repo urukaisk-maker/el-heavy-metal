@@ -63,6 +63,25 @@ test("searches the Spain music catalog with encoded query and bounded results", 
   assert.equal(results[0].artist, "Iron Maiden");
 });
 
+test("reuses a short-lived cache for equivalent queries without sharing mutable objects", async () => {
+  const term = `cache-test-${process.pid}-${Date.now()}`;
+  let providerCalls = 0;
+  const fetchImpl = async () => {
+    providerCalls += 1;
+    return { ok: true, json: async () => ({ results: [appleTrack] }) };
+  };
+
+  const first = await searchMusic(term, { limit: 3, fetchImpl });
+  first[0].title = "Mutated by caller";
+  const second = await searchMusic(` ${term.toUpperCase()} `, {
+    limit: 3,
+    fetchImpl: async () => { throw new Error("cached search should not call the provider"); }
+  });
+
+  assert.equal(providerCalls, 1);
+  assert.equal(second[0].title, "The Trooper");
+});
+
 test("rejects too-short search queries before calling the provider", async () => {
   await assert.rejects(() => searchMusic("x", { fetchImpl: async () => { throw new Error("should not run"); } }), /2 y 80/);
 });
