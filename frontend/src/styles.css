@@ -7,7 +7,7 @@
   --line-strong: rgba(111, 232, 242, 0.28);
   --text: #f3f4fa;
   --muted: #a8b0c2;
-  --muted-dark: #737f95;
+  --muted-dark: #8793a8;
   --accent: #ff315e;
   --accent-bright: #ff5d7e;
   --cyan: #69f4e8;
@@ -225,7 +225,10 @@ input:focus-visible {
 
 .favorite-link {
   display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   color: var(--muted);
   font-size: 14px;
@@ -258,7 +261,7 @@ input:focus-visible {
 
 .header-login {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   align-items: center;
   gap: 10px;
@@ -296,6 +299,8 @@ input:focus-visible {
 }
 
 .text-button {
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px 0;
   border: 0;
   color: var(--accent-bright);
@@ -1795,6 +1800,7 @@ input:focus-visible {
 
 .music-track-link {
   display: inline-flex;
+  min-height: 44px;
   margin-top: 11px;
   align-items: center;
   gap: 8px;
@@ -2095,8 +2101,8 @@ input:focus-visible {
 
 .back-to-top {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   justify-self: end;
   border: 1px solid var(--line-strong);
   color: var(--accent);
@@ -2180,6 +2186,10 @@ input:focus-visible {
 }
 
 @media (max-width: 820px) {
+  body {
+    background-attachment: scroll;
+  }
+
   .page-gutter {
     width: min(100% - 40px, var(--page-width));
   }
@@ -2200,21 +2210,36 @@ input:focus-visible {
   .main-nav {
     order: 3;
     width: calc(100% + 40px);
-    height: 41px;
+    height: 44px;
     margin: 0 -20px;
     padding: 0 20px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: x proximity;
     gap: 23px;
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    -webkit-overflow-scrolling: touch;
   }
 
   .main-nav::-webkit-scrollbar {
-    display: none;
+    height: 3px;
+  }
+
+  .main-nav::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .main-nav::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--line-strong);
   }
 
   .nav-link {
     flex: 0 0 auto;
-    height: 41px;
+    height: 44px;
+    scroll-snap-align: start;
   }
 
   .header-actions {
@@ -2327,8 +2352,8 @@ input:focus-visible {
   }
 
   .header-login {
-    min-height: 34px;
-    padding: 0 10px;
+    min-height: 44px;
+    padding: 0 11px;
     gap: 6px;
     font-size: 14px;
   }
@@ -2338,6 +2363,7 @@ input:focus-visible {
   }
 
   .main-nav {
+    width: calc(100% + 36px);
     margin-right: -18px;
     margin-left: -18px;
     padding-right: 18px;
@@ -2366,7 +2392,7 @@ input:focus-visible {
   }
 
   .hero-actions .button {
-    min-height: 43px;
+    min-height: 44px;
     padding: 0 13px;
     gap: 12px;
     font-size: 14px;
@@ -2374,6 +2400,12 @@ input:focus-visible {
 
   .hero-search {
     margin-top: 23px;
+  }
+
+  .hero-search button,
+  .catalog-search button {
+    width: 44px;
+    height: 44px;
   }
 
   .hero-visual {
@@ -2449,7 +2481,7 @@ input:focus-visible {
   }
 
   .card-art {
-    min-height: clamp(130px, 42vw, 190px);
+    min-height: clamp(145px, 42vw, 190px);
     padding: 10px;
   }
 
@@ -2479,24 +2511,30 @@ input:focus-visible {
     padding: 11px 10px 13px;
   }
 
+  .card-meta-row {
+    min-height: 44px;
+  }
+
   .card-meta {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .heart-button {
-    width: 25px;
-    height: 25px;
-    font-size: 17px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    font-size: 20px;
   }
 
   .card-body h3 {
-    margin-top: 6px;
-    font-size: 17px;
+    margin-top: 7px;
+    font-size: 18px;
   }
 
   .card-body p {
     min-height: 0;
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 1.65;
   }
 
   .statement-band {
@@ -2579,11 +2617,11 @@ input:focus-visible {
   }
 
   .catalog-search input {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .result-count {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .music-page {
@@ -2612,23 +2650,24 @@ input:focus-visible {
   }
 
   .music-search-form input {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .music-search-form .button {
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 10px;
     gap: 7px;
     font-size: 13px;
   }
 
   .music-quick-searches {
-    gap: 5px;
+    gap: 6px;
   }
 
   .music-quick-searches button {
-    padding: 5px 7px;
-    font-size: 11px;
+    min-height: 44px;
+    padding: 7px 9px;
+    font-size: 12px;
   }
 
   .music-signal-card {
@@ -2639,6 +2678,10 @@ input:focus-visible {
     align-items: flex-start;
     flex-direction: column;
     gap: 6px;
+  }
+
+  .music-api-note p {
+    font-size: 14px;
   }
 
   .music-results-heading {
@@ -2664,15 +2707,23 @@ input:focus-visible {
   }
 
   .music-track-info h2 {
-    font-size: 17px;
+    font-size: 18px;
   }
 
   .music-track-album {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .music-audio {
-    height: 32px;
+    height: 44px;
+  }
+
+  .music-track-link {
+    font-size: 12px;
+  }
+
+  .music-legal-note {
+    font-size: 13px;
   }
 
   .auth-wrap {
@@ -2730,7 +2781,87 @@ input:focus-visible {
     justify-content: center;
     flex-direction: column;
     gap: 2px;
-    font-size: 11px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-projects a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .header-inner {
+    gap: 0 8px;
+  }
+
+  .brand,
+  .footer-brand {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .brand-copy small {
+    display: none;
+  }
+
+  .brand-copy strong {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .header-actions {
+    gap: 7px;
+  }
+
+  .header-login {
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 13px;
+  }
+
+  .main-nav {
+    gap: 16px;
+  }
+
+  .catalog-grid,
+  .catalog-page .catalog-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card-art {
+    min-height: 170px;
+  }
+
+  .card-body {
+    padding: 14px 14px 16px;
+  }
+
+  .site-footer {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+@media (hover: none) {
+  .catalog-card:hover,
+  .music-track-card:hover {
+    box-shadow: none;
+    transform: none;
+  }
+
+  .catalog-card:hover .band-emblem,
+  .music-track-card:hover .music-track-cover img,
+  .button:hover {
+    transform: none;
   }
 }
 

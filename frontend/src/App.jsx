@@ -6,7 +6,9 @@ import {
   Outlet,
   Route,
   Routes,
+  useLocation,
   useNavigate,
+  useNavigationType,
   useSearchParams
 } from "react-router-dom";
 import { allItems, featuredItems, sections } from "./data";
@@ -147,8 +149,21 @@ function useFavorites() {
 }
 
 function Header() {
+  const location = useLocation();
   const { user, logout } = useAuth();
   const { favorites } = useFavorites();
+
+  React.useEffect(() => {
+    const nav = document.querySelector(".main-nav");
+    const activeLink = nav?.querySelector(".nav-link.is-active");
+    if (!nav || !activeLink || typeof activeLink.scrollIntoView !== "function") return;
+
+    const navBounds = nav.getBoundingClientRect();
+    const linkBounds = activeLink.getBoundingClientRect();
+    if (linkBounds.left < navBounds.left || linkBounds.right > navBounds.right) {
+      activeLink.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [location.pathname]);
   const primaryLinks = [
     { to: "/explorar", label: "Explorar" },
     { to: "/musica", label: "Música" },
@@ -169,7 +184,7 @@ function Header() {
           </span>
         </Link>
 
-        <nav className="main-nav" aria-label="Navegación principal">
+        <nav className="main-nav" aria-label="Navegación principal; desliza horizontalmente en pantallas pequeñas para ver todas las secciones">
           {primaryLinks.map((link) => (
             <NavLink
               key={link.to}
@@ -202,11 +217,30 @@ function Header() {
 }
 
 function SiteLayout() {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const previousPath = React.useRef(location.pathname);
+
+  React.useEffect(() => {
+    const main = document.getElementById("contenido");
+    const pageHeading = main?.querySelector("h1");
+    const heading = pageHeading?.innerText?.replace(/\s+/g, " ").trim();
+    if (heading) document.title = `${heading} — El Heavy Metal`;
+
+    if (previousPath.current !== location.pathname) {
+      previousPath.current = location.pathname;
+      if (navigationType !== "POP") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        main?.focus({ preventScroll: true });
+      }
+    }
+  }, [location.pathname, navigationType]);
+
   return (
     <>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
       <Header />
-      <main id="contenido">
+      <main id="contenido" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />
@@ -448,7 +482,7 @@ function CatalogPage({ section, mode = "section" }) {
           />
           {query && <button type="button" onClick={() => updateQuery("")} aria-label="Borrar búsqueda">×</button>}
         </label>
-        <span className="result-count">{visibleItems.length} {visibleItems.length === 1 ? "resultado" : "resultados"}</span>
+        <span className="result-count" role="status" aria-atomic="true">{visibleItems.length} {visibleItems.length === 1 ? "resultado" : "resultados"}</span>
       </div>
 
       {visibleItems.length > 0 ? (
@@ -549,7 +583,7 @@ function MusicPage() {
               {status === "loading" ? "Buscando…" : "Buscar"}<span aria-hidden="true">↗</span>
             </button>
           </form>
-          <div className="music-quick-searches" aria-label="Búsquedas sugeridas">
+          <div className="music-quick-searches" role="group" aria-label="Búsquedas sugeridas">
             <span>PRUEBA</span>
             {QUICK_MUSIC_SEARCHES.map((name) => (
               <button key={name} type="button" onClick={() => searchTracks(name)} disabled={status === "loading"}>{name}</button>
