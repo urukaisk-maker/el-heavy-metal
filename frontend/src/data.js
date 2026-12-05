@@ -1,23 +1,14 @@
+import { allBands, spanishMetalBands } from "./bands.js";
+
 export const sections = [
   {
     id: "bandas",
     path: "/bandas",
     label: "Bandas",
     eyebrow: "LOS CIMIENTOS",
-    title: "Las bandas que hicieron historia.",
-    description: "De los primeros riffs de Birmingham a los escenarios más grandes del mundo: nombres que cambiaron para siempre el sonido pesado.",
-    items: [
-      { id: "band-iron-maiden", title: "Iron Maiden", meta: "Reino Unido · 1975", category: "Heavy metal", description: "Narrativa épica, armonías gemelas y una mascota inmortal: la doncella de hierro." , icon: "🤘", accent: "ember" },
-      { id: "band-metallica", title: "Metallica", meta: "Estados Unidos · 1981", category: "Thrash metal", description: "Velocidad y precisión que llevaron el thrash desde el underground hasta el mundo." , icon: "⚡", accent: "steel" },
-      { id: "band-black-sabbath", title: "Black Sabbath", meta: "Reino Unido · 1968", category: "Heavy metal", description: "El riff oscuro que encendió la chispa de todo un género." , icon: "🌑", accent: "violet" },
-      { id: "band-judas-priest", title: "Judas Priest", meta: "Reino Unido · 1969", category: "Heavy metal", description: "Guitarras gemelas, cuero y una voz que sigue apuntando al cielo." , icon: "🔨", accent: "gold" },
-      { id: "band-slayer", title: "Slayer", meta: "Estados Unidos · 1981", category: "Thrash metal", description: "Riffs afilados y una intensidad que definió el lado más extremo del thrash." , icon: "🔥", accent: "blood" },
-      { id: "band-megadeth", title: "Megadeth", meta: "Estados Unidos · 1983", category: "Thrash metal", description: "Cambios de ritmo quirúrgicos y solos que no conocen el freno." , icon: "☠️", accent: "acid" },
-      { id: "band-pantera", title: "Pantera", meta: "Estados Unidos · 1981", category: "Groove metal", description: "El groove convertido en una fuerza sísmica." , icon: "🐂", accent: "ember" },
-      { id: "band-motorhead", title: "Motörhead", meta: "Reino Unido · 1975", category: "Speed metal", description: "Rock and roll a toda velocidad, sin pedir permiso ni bajar el volumen." , icon: "♠️", accent: "steel" },
-      { id: "band-dio", title: "Dio", meta: "Estados Unidos · 1982", category: "Heavy metal", description: "Fantasía, potencia y una de las voces más reconocibles del metal." , icon: "🐉", accent: "violet" },
-      { id: "band-anthrax", title: "Anthrax", meta: "Estados Unidos · 1981", category: "Thrash metal", description: "Riffs veloces, actitud callejera y una energía contagiosa." , icon: "☢️", accent: "gold" }
-    ]
+    title: "30 bandas, un universo de riffs.",
+    description: "Una ruta global por los clásicos, las escenas extremas, el metal melódico, el nu metal y las bandas que cantan desde España. Cada grupo tiene una insignia original no oficial.",
+    items: allBands
   },
   {
     id: "subgeneros",
@@ -157,19 +148,12 @@ export const sections = [
     label: "Metal español",
     eyebrow: "ESCENA DE AQUÍ",
     title: "El metal también habla en español.",
-    description: "Bandas de distintas épocas y estilos que forman parte de la historia del metal hecho en España.",
-    items: [
-      { id: "es-mago-de-oz", title: "Mägo de Oz", meta: "Folk metal · Madrid", category: "Folk metal", description: "Folk, rock y metal en canciones pensadas para cantar en comunidad." , icon: "🧙", accent: "gold" },
-      { id: "es-saratoga", title: "Saratoga", meta: "Heavy metal · Madrid", category: "Heavy metal", description: "Una referencia del heavy metal español con una larga trayectoria." , icon: "🎸", accent: "ember" },
-      { id: "es-baron-rojo", title: "Barón Rojo", meta: "Heavy metal · Madrid", category: "Heavy metal", description: "Una de las bandas fundamentales del heavy metal español de los ochenta." , icon: "🔴", accent: "blood" },
-      { id: "es-obus", title: "Obús", meta: "Heavy metal · Madrid", category: "Heavy metal", description: "Riffs directos y una presencia escénica que marcó época." , icon: "⚡", accent: "steel" },
-      { id: "es-angeles-del-infierno", title: "Ángeles del Infierno", meta: "Heavy metal · Euskadi", category: "Heavy metal", description: "Una banda clave para varias generaciones de seguidores del metal en español." , icon: "😈", accent: "violet" },
-      { id: "es-avalanch", title: "Avalanch", meta: "Power metal · Asturias", category: "Power metal", description: "Melodía y metal de raíz asturiana con proyección internacional." , icon: "🌊", accent: "acid" }
-    ]
+    description: "Bandas de distintas épocas y estilos que forman parte de la historia del metal hecho en España. Cada grupo incluye una insignia original no oficial.",
+    items: spanishMetalBands
   }
 ];
 
-export const allItems = sections.flatMap((section) => section.items);
+export const allItems = [...new Map(sections.flatMap((section) => section.items).map((item) => [item.id, item])).values()];
 
 export const featuredItems = [
   "album-master-of-puppets",

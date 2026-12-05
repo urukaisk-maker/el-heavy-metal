@@ -9,6 +9,7 @@ build:
 
 test:
 	npm test --prefix backend
+	npm test --prefix frontend
 
 dev:
 	npm --prefix frontend start
