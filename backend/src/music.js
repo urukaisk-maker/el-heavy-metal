@@ -2,6 +2,13 @@ const SEARCH_URL = "https://itunes.apple.com/search";
 const PREVIEW_DOMAIN = "itunes.apple.com";
 const STORE_DOMAIN = "music.apple.com";
 const ARTWORK_DOMAIN = "mzstatic.com";
+const SEARCH_CACHE_TTL_MS = 2 * 60 * 1000;
+const SEARCH_CACHE_MAX_ENTRIES = 100;
+const searchCache = new Map();
+
+function cloneResults(results) {
+  return results.map((track) => ({ ...track }));
+}
 
 function safeHttpsUrl(value, allowedDomain) {
   if (typeof value !== "string" || value.length > 2048) return null;
@@ -50,7 +57,7 @@ function normalizeTrack(track) {
   };
 }
 
-async function searchMusic(query, { limit = 12, fetchImpl = globalThis.fetch } = {}) {
+async function searchMusic(query, { limit = 12, fetchImpl = globalThis.fetch, cache = true } = {}) {
   const term = typeof query === "string" ? query.trim().replace(/\s+/g, " ") : "";
   if (term.length < 2 || term.length > 80) {
     throw new TypeError("La búsqueda debe tener entre 2 y 80 caracteres.");
@@ -62,6 +69,15 @@ async function searchMusic(query, { limit = 12, fetchImpl = globalThis.fetch } =
   const resultLimit = Number.isFinite(Number(limit))
     ? Math.max(1, Math.min(25, Math.floor(Number(limit))))
     : 12;
+  const cacheKey = `${term.toLocaleLowerCase("es")}|${resultLimit}`;
+  const cached = cache ? searchCache.get(cacheKey) : null;
+  if (cached && cached.expiresAt > Date.now()) {
+    searchCache.delete(cacheKey);
+    searchCache.set(cacheKey, cached);
+    return cloneResults(cached.results);
+  }
+  if (cached) searchCache.delete(cacheKey);
+
   const url = new URL(SEARCH_URL);
   url.searchParams.set("term", term);
   url.searchParams.set("media", "music");
@@ -85,7 +101,14 @@ async function searchMusic(query, { limit = 12, fetchImpl = globalThis.fetch } =
     throw new Error("El catálogo musical devolvió una respuesta no válida.");
   }
 
-  return payload.results.map(normalizeTrack).filter(Boolean).slice(0, resultLimit);
+  const results = payload.results.map(normalizeTrack).filter(Boolean).slice(0, resultLimit);
+  if (cache) {
+    searchCache.set(cacheKey, { results, expiresAt: Date.now() + SEARCH_CACHE_TTL_MS });
+    while (searchCache.size > SEARCH_CACHE_MAX_ENTRIES) {
+      searchCache.delete(searchCache.keys().next().value);
+    }
+  }
+  return cloneResults(results);
 }
 
 module.exports = { normalizeTrack, safeHttpsUrl, searchMusic };

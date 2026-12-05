@@ -692,6 +692,8 @@ function AuthPage({ mode }) {
   return (
     <section className="auth-wrap page-gutter">
       <div className="auth-art">
+        <img className="auth-art-image" src="/images/cybermetal-hero.jpg" alt="" aria-hidden="true" />
+        <div className="auth-art-shade" aria-hidden="true" />
         <span className="eyebrow">EL ARCHIVO ES TUYO</span>
         <span className="auth-art-mark" aria-hidden="true">✳</span>
         <p>Guarda tus<br /><em>hallazgos.</em></p>

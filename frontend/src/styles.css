@@ -40,7 +40,7 @@ body {
   background-size: 54px 54px, 54px 54px, auto, auto;
   background-attachment: fixed;
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
@@ -146,7 +146,7 @@ input:focus-visible {
   background: linear-gradient(145deg, var(--accent), #a725ff 72%);
   box-shadow: 0 0 18px rgba(255, 49, 94, 0.3), 0 0 28px rgba(105, 244, 232, 0.12);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: -1px;
   place-items: center;
@@ -160,7 +160,7 @@ input:focus-visible {
 }
 
 .brand-copy strong {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -169,7 +169,7 @@ input:focus-visible {
   margin-top: 5px;
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.1em;
 }
 
@@ -187,7 +187,7 @@ input:focus-visible {
   height: 100%;
   align-items: center;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
   transition: color 160ms ease;
@@ -228,7 +228,7 @@ input:focus-visible {
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   text-decoration: none;
   transition: color 160ms ease;
 }
@@ -252,7 +252,7 @@ input:focus-visible {
   color: var(--bg);
   background: var(--accent);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 13px;
   place-items: center;
 }
 
@@ -264,7 +264,7 @@ input:focus-visible {
   gap: 10px;
   border: 1px solid var(--line-strong);
   color: var(--text);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
   transition: border-color 160ms ease, background 160ms ease;
@@ -290,7 +290,7 @@ input:focus-visible {
   max-width: 130px;
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -301,7 +301,7 @@ input:focus-visible {
   color: var(--accent-bright);
   background: none;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -342,7 +342,7 @@ input:focus-visible {
   gap: 11px;
   color: var(--accent-bright);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.16em;
   line-height: 1.4;
@@ -382,7 +382,7 @@ input:focus-visible {
   max-width: 450px;
   margin: 27px 0 25px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.85;
 }
 
@@ -402,7 +402,7 @@ input:focus-visible {
   gap: 22px;
   border: 1px solid transparent;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
   text-decoration: none;
   transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, color 160ms ease;
@@ -476,7 +476,7 @@ input:focus-visible {
   outline: 0;
   color: var(--text);
   background: transparent;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .hero-search input::placeholder,
@@ -505,7 +505,7 @@ input:focus-visible {
   gap: 8px;
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 13px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -579,7 +579,7 @@ input:focus-visible {
   color: var(--cyan);
   background: rgba(7, 9, 16, 0.53);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.17em;
   writing-mode: vertical-rl;
 }
@@ -598,7 +598,7 @@ input:focus-visible {
   color: #fff0f4;
   background: rgba(9, 10, 18, 0.69);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   backdrop-filter: blur(8px);
 }
@@ -632,7 +632,7 @@ input:focus-visible {
 .hero-serial {
   color: var(--cyan);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.15em;
 }
 
@@ -648,7 +648,7 @@ input:focus-visible {
 
 .hero-serial {
   color: #abb4c8;
-  font-size: 6px;
+  font-size: 11px;
 }
 
 .hero-equalizer {
@@ -692,7 +692,7 @@ input:focus-visible {
   border-top: 1px solid rgba(105, 244, 232, 0.24);
   color: rgba(218, 229, 239, 0.78);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.13em;
 }
 
@@ -712,13 +712,13 @@ input:focus-visible {
   animation: ticker-scroll 32s linear infinite;
   color: #c1d2dc;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 13px;
   letter-spacing: 0.17em;
 }
 
 .ticker-track b {
   color: var(--accent);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 400;
 }
 
@@ -760,7 +760,7 @@ input:focus-visible {
   align-items: center;
   gap: 12px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -836,7 +836,7 @@ input:focus-visible {
   left: 15px;
   color: rgba(218, 229, 239, 0.72);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -850,7 +850,7 @@ input:focus-visible {
   bottom: 14px;
   left: auto;
   color: rgba(218, 229, 239, 0.86);
-  font-size: 7px;
+  font-size: 11px;
   text-align: right;
 }
 
@@ -933,7 +933,7 @@ input:focus-visible {
   overflow: hidden;
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -978,7 +978,7 @@ input:focus-visible {
   min-height: 59px;
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.75;
 }
 
@@ -1018,7 +1018,7 @@ input:focus-visible {
   max-width: 360px;
   margin: 17px 0 23px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.85;
 }
 
@@ -1046,7 +1046,7 @@ input:focus-visible {
 .genre-number {
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .genre-name {
@@ -1095,7 +1095,7 @@ input:focus-visible {
 .directory-count {
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .directory-title {
@@ -1107,7 +1107,7 @@ input:focus-visible {
   max-width: 500px;
   overflow: hidden;
   color: var(--muted-dark);
-  font-size: 9px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1165,14 +1165,14 @@ input:focus-visible {
   max-width: 660px;
   margin: 19px 0 18px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.85;
 }
 
 .catalog-count {
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 13px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1180,7 +1180,7 @@ input:focus-visible {
 .catalog-count span {
   margin-right: 6px;
   color: var(--accent-bright);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .catalog-toolbar {
@@ -1209,7 +1209,7 @@ input:focus-visible {
 
 .catalog-search input {
   min-height: 46px;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .catalog-search button {
@@ -1223,7 +1223,7 @@ input:focus-visible {
 .result-count {
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -1258,7 +1258,7 @@ input:focus-visible {
   max-width: 390px;
   margin: 0 0 20px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .music-page {
@@ -1300,7 +1300,7 @@ input:focus-visible {
   max-width: 640px;
   margin: 19px 0 22px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.85;
 }
 
@@ -1335,7 +1335,7 @@ input:focus-visible {
   outline: 0;
   color: var(--text);
   background: transparent;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .music-search-form input::placeholder {
@@ -1364,7 +1364,7 @@ input:focus-visible {
   margin-right: 4px;
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.14em;
 }
 
@@ -1375,7 +1375,7 @@ input:focus-visible {
   background: rgba(255, 255, 255, 0.025);
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   transition: border-color 150ms ease, color 150ms ease;
 }
 
@@ -1432,7 +1432,7 @@ input:focus-visible {
   justify-content: space-between;
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.13em;
 }
 
@@ -1469,7 +1469,7 @@ input:focus-visible {
   gap: 8px;
   color: var(--cyan);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.1em;
 }
 
@@ -1486,7 +1486,7 @@ input:focus-visible {
 .music-api-note p {
   margin: 0;
   color: var(--muted-dark);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .music-state {
@@ -1499,7 +1499,7 @@ input:focus-visible {
   border: 1px dashed var(--line-strong);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -1544,7 +1544,7 @@ input:focus-visible {
 .music-idle-state p {
   margin: 13px 0 0;
   color: var(--muted-dark);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .music-results-wrap {
@@ -1574,7 +1574,7 @@ input:focus-visible {
 .music-provider {
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   white-space: nowrap;
 }
@@ -1644,7 +1644,7 @@ input:focus-visible {
   left: 10px;
   color: #fff;
   font-family: var(--mono);
-  font-size: 6px;
+  font-size: 11px;
   letter-spacing: 0.12em;
 }
 
@@ -1663,7 +1663,7 @@ input:focus-visible {
   gap: 8px;
   color: var(--cyan);
   font-family: var(--mono);
-  font-size: 6px;
+  font-size: 11px;
   letter-spacing: 0.08em;
 }
 
@@ -1685,7 +1685,7 @@ input:focus-visible {
 .music-track-artist {
   margin: 0;
   color: var(--accent-bright);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -1693,7 +1693,7 @@ input:focus-visible {
   margin: 2px 0 12px;
   overflow: hidden;
   color: var(--muted-dark);
-  font-size: 8px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1710,7 +1710,7 @@ input:focus-visible {
   margin: auto 0 0;
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 6px;
+  font-size: 11px;
   letter-spacing: 0.08em;
 }
 
@@ -1721,7 +1721,7 @@ input:focus-visible {
   gap: 8px;
   color: var(--cyan);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.04em;
   text-decoration: none;
 }
@@ -1733,7 +1733,7 @@ input:focus-visible {
 .music-legal-note {
   margin: 20px 0 0;
   color: var(--muted-dark);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.65;
   text-align: center;
 }
@@ -1757,16 +1757,32 @@ input:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   border: 1px solid var(--line);
-  background:
-    radial-gradient(ellipse at 78% 18%, rgba(255, 49, 94, 0.34), transparent 31%),
-    radial-gradient(ellipse at 10% 92%, rgba(47, 24, 83, 0.48), transparent 40%),
-    linear-gradient(145deg, #172434, #0b0e16 70%);
+  background: #0b0e16;
+}
+
+.auth-art-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 86% center;
+  filter: saturate(0.94) contrast(1.05);
+}
+
+.auth-art-shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7, 9, 16, 0.86), rgba(7, 9, 16, 0.5) 55%, rgba(7, 9, 16, 0.24)), linear-gradient(0deg, rgba(7, 9, 16, 0.68), transparent 60%);
+  pointer-events: none;
 }
 
 .auth-art::before,
 .auth-art::after {
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   right: -10%;
   bottom: -32%;
   width: 84%;
@@ -1783,14 +1799,14 @@ input:focus-visible {
   width: 67%;
 }
 
-.auth-art > * {
+.auth-art > *:not(.auth-art-image):not(.auth-art-shade) {
   position: relative;
-  z-index: 1;
+  z-index: 3;
 }
 
 .auth-art-mark {
   margin: auto 0 0;
-  color: rgba(255, 49, 94, 0.73);
+  color: rgba(105, 244, 232, 0.74);
   font-size: clamp(95px, 15vw, 190px);
   line-height: 0.9;
 }
@@ -1806,23 +1822,28 @@ input:focus-visible {
 .auth-art-note {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.14em;
 }
 
 .auth-panel {
   display: flex;
-  max-width: 450px;
-  padding: 22px 0;
+  width: 100%;
+  max-width: 480px;
+  padding: clamp(24px, 3.5vw, 42px);
   flex-direction: column;
   justify-content: center;
+  align-self: center;
+  border: 1px solid var(--line);
+  background: linear-gradient(155deg, rgba(17, 23, 35, 0.94), rgba(8, 10, 18, 0.98));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28), 0 0 42px rgba(105, 244, 232, 0.035);
 }
 
 .back-link {
   align-self: flex-start;
   margin-bottom: 42px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -1842,7 +1863,7 @@ input:focus-visible {
 .auth-description {
   margin: 13px 0 24px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .form-error {
@@ -1851,7 +1872,7 @@ input:focus-visible {
   border-left: 2px solid var(--accent);
   color: #ffc0d7;
   background: rgba(255, 49, 94, 0.08);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .auth-form {
@@ -1865,7 +1886,7 @@ input:focus-visible {
   flex-direction: column;
   gap: 7px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -1877,7 +1898,7 @@ input:focus-visible {
   border-radius: 0;
   color: var(--text);
   background: var(--surface);
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .auth-form input:focus {
@@ -1886,7 +1907,7 @@ input:focus-visible {
 
 .auth-form label small {
   color: var(--muted-dark);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 400;
 }
 
@@ -1904,7 +1925,7 @@ input:focus-visible {
 .auth-switch {
   margin: 19px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .auth-switch a {
@@ -1918,7 +1939,7 @@ input:focus-visible {
   padding-top: 16px;
   border-top: 1px solid var(--line);
   color: var(--muted-dark);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .not-found {
@@ -1975,7 +1996,7 @@ input:focus-visible {
 
 .footer-brand {
   justify-self: start;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -1983,13 +2004,13 @@ input:focus-visible {
 .footer-brand .brand-mark {
   width: 31px;
   height: 31px;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .footer-top p {
   margin: 0;
   color: var(--muted-dark);
-  font-size: 9px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -2018,7 +2039,7 @@ input:focus-visible {
   border-top: 1px solid var(--line);
   color: var(--muted-dark);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2044,7 +2065,7 @@ input:focus-visible {
 .footer-star {
   margin-left: 5px;
   color: var(--accent);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 @media (max-width: 1100px) {
@@ -2057,7 +2078,7 @@ input:focus-visible {
   }
 
   .nav-link {
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .favorite-label {
@@ -2134,7 +2155,7 @@ input:focus-visible {
   }
 
   .hero-intro {
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .hero-visual {
@@ -2197,7 +2218,7 @@ input:focus-visible {
   }
 
   .auth-panel {
-    padding: 5px 0;
+    padding: clamp(22px, 3vw, 32px);
   }
 }
 
@@ -2211,11 +2232,11 @@ input:focus-visible {
   }
 
   .brand-copy strong {
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .brand-copy small {
-    font-size: 7px;
+    font-size: 11px;
   }
 
   .header-actions {
@@ -2230,7 +2251,7 @@ input:focus-visible {
     min-height: 34px;
     padding: 0 10px;
     gap: 6px;
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .user-greeting {
@@ -2258,7 +2279,7 @@ input:focus-visible {
   .hero-intro {
     max-width: 450px;
     margin-top: 21px;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .hero-actions {
@@ -2269,7 +2290,7 @@ input:focus-visible {
     min-height: 43px;
     padding: 0 13px;
     gap: 12px;
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .hero-search {
@@ -2285,7 +2306,7 @@ input:focus-visible {
     top: 13px;
     right: auto;
     left: 10px;
-    font-size: 6px;
+    font-size: 11px;
   }
 
   .hero-hud-pill {
@@ -2294,7 +2315,7 @@ input:focus-visible {
     min-height: 24px;
     padding: 0 7px;
     gap: 6px;
-    font-size: 6px;
+    font-size: 11px;
   }
 
   .hero-glass-panel {
@@ -2323,7 +2344,7 @@ input:focus-visible {
   .ticker-track {
     min-height: 45px;
     gap: 22px;
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .home-section,
@@ -2356,7 +2377,7 @@ input:focus-visible {
   .card-art-kicker,
   .card-art-type {
     left: 10px;
-    font-size: 6px;
+    font-size: 11px;
   }
 
   .card-art-kicker {
@@ -2380,7 +2401,7 @@ input:focus-visible {
   }
 
   .card-meta {
-    font-size: 7px;
+    font-size: 11px;
   }
 
   .heart-button {
@@ -2396,7 +2417,7 @@ input:focus-visible {
 
   .card-body p {
     min-height: 0;
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .statement-band {
@@ -2466,7 +2487,7 @@ input:focus-visible {
   }
 
   .catalog-lede {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .catalog-toolbar {
@@ -2479,11 +2500,11 @@ input:focus-visible {
   }
 
   .catalog-search input {
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .result-count {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .music-page {
@@ -2502,7 +2523,7 @@ input:focus-visible {
   }
 
   .music-intro-copy > p:not(.eyebrow) {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .music-search-form {
@@ -2512,14 +2533,14 @@ input:focus-visible {
   }
 
   .music-search-form input {
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .music-search-form .button {
     min-height: 36px;
     padding: 0 10px;
     gap: 7px;
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .music-quick-searches {
@@ -2528,7 +2549,7 @@ input:focus-visible {
 
   .music-quick-searches button {
     padding: 5px 7px;
-    font-size: 6px;
+    font-size: 11px;
   }
 
   .music-signal-card {
@@ -2568,7 +2589,7 @@ input:focus-visible {
   }
 
   .music-track-album {
-    font-size: 7px;
+    font-size: 11px;
   }
 
   .music-audio {
@@ -2630,7 +2651,7 @@ input:focus-visible {
     justify-content: center;
     flex-direction: column;
     gap: 2px;
-    font-size: 7px;
+    font-size: 11px;
   }
 }
 
