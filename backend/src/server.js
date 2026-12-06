@@ -25,7 +25,7 @@ if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET, "utf8") < 32) {
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : false,
-  max: Number(process.env.PG_POOL_MAX) || 10,
+  max: Number(process.env.PG_POOL_MAX) || (process.env.VERCEL ? 1 : 10),
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 5_000
 });
@@ -35,6 +35,7 @@ pool.on("error", (error) => {
 });
 
 app.disable("x-powered-by");
+if (process.env.VERCEL === "1") app.set("trust proxy", 1);
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -203,7 +204,7 @@ app.get("/api/music/search", async (req, res) => {
   }
 });
 
-app.get("/health", async (_req, res) => {
+app.get(["/health", "/api/health"], async (_req, res) => {
   try {
     await pool.query("SELECT 1");
     return res.json({ status: "ok", service: "El Heavy Metal", database: "connected" });

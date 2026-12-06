@@ -40,8 +40,9 @@ El favicon vectorial está en [`frontend/public/favicon.svg`](frontend/public/fa
 - **Frontend:** React 19, React Router y Vite.
 - **API:** Node.js y Express.
 - **Datos y cuentas:** PostgreSQL y autenticación con JWT.
+- **Nube:** Vercel para la interfaz y las rutas API; Neon para PostgreSQL.
 - **Música:** iTunes Search API pública; no hace falta una clave privada.
-- **Desarrollo y despliegue local:** Docker Compose.
+- **Desarrollo local:** Docker Compose.
 
 ## Arrancar con Docker
 
@@ -87,9 +88,35 @@ npm --prefix frontend start
 
 Vite estará disponible en [http://localhost:3000](http://localhost:3000) y enviará las solicitudes `/api` al backend local.
 
-## Despliegue en Render
+## Despliegue cloud gratuito con Vercel + Neon
 
-El archivo `render.yaml` prepara un servicio web que compila la interfaz y la sirve desde la API. Crea una base PostgreSQL en Render (o en otro proveedor), configura `DATABASE_URL` en el servicio y despliega el Blueprint. Render genera `JWT_SECRET`; configura `DATABASE_SSL=true` si el proveedor requiere TLS.
+El repositorio incluye `vercel.json` y una función Node serverless para servir la API Express bajo `/api`; Vercel publica la compilación de Vite desde el mismo dominio. Neon proporciona PostgreSQL compatible con el backend actual. No hacen falta claves de iTunes.
+
+> Esta configuración no promete disponibilidad garantizada 24/7: Vercel Hobby y Neon Free tienen cuotas sujetas a cambios. Neon suspende el cómputo tras cinco minutos sin actividad y lo reactiva automáticamente con la siguiente consulta, por lo que el primer acceso después del reposo puede tener una breve demora. Si se agotan las cuotas gratuitas, los servicios pueden quedar limitados o suspendidos hasta el siguiente periodo o un cambio de plan. Comprueba las condiciones vigentes antes de publicar datos importantes.
+
+### 1. Crear la base de datos en Neon
+
+Crea un proyecto PostgreSQL y selecciona una región europea cercana a la región donde ejecutarás la función de Vercel. En **Connect**, copia la cadena de conexión con **Pooled connection** (el hostname suele incluir `-pooler`), adecuada para funciones serverless. Mantén esta URL privada.
+
+### 2. Importar el repositorio en Vercel
+
+Crea un proyecto nuevo e importa [`urukaisk-maker/el-heavy-metal`](https://github.com/urukaisk-maker/el-heavy-metal). Deja el directorio raíz del proyecto en la raíz del repositorio y selecciona `main` como rama de producción. `vercel.json` define la instalación, compilación, carpeta estática y rutas de la SPA.
+
+Antes del primer despliegue, añade estas variables en **Project Settings → Environment Variables** para Production:
+
+| Variable | Valor |
+| --- | --- |
+| `DATABASE_URL` | Cadena URI pooled de Neon, copiada desde el panel. |
+| `DATABASE_SSL` | `true` |
+| `JWT_SECRET` | Secreto aleatorio de al menos 32 bytes. Genéralo localmente con `openssl rand -hex 32`. |
+| `PG_POOL_MAX` | `1`, para limitar conexiones por instancia serverless. |
+| `NODE_ENV` | `production` |
+
+Deja `VITE_API_URL` sin configurar: el frontend llama a `/api` en el mismo dominio. No guardes los secretos en Git ni los pegues en el chat. La tabla de usuarios se crea al primer acceso a las rutas de autenticación.
+
+### 3. Desplegar y comprobar
+
+Despliega desde Vercel y comprueba `/api/health`, la página `/musica` y el flujo de registro/inicio de sesión. Para incorporar una ruta nueva de React Router, añade su fallback a `vercel.json`. Revisa los paneles de uso de Vercel y Neon para evitar alcanzar los límites del plan gratuito.
 
 ## Comandos
 
