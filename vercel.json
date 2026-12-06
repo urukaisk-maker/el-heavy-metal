@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --prefix frontend && npm ci --prefix backend --omit=dev",
+  "buildCommand": "npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/explorar", "destination": "/index.html" },
+    { "source": "/favoritos", "destination": "/index.html" },
+    { "source": "/musica", "destination": "/index.html" },
+    { "source": "/bandas", "destination": "/index.html" },
+    { "source": "/subgeneros", "destination": "/index.html" },
+    { "source": "/albumes", "destination": "/index.html" },
+    { "source": "/canciones", "destination": "/index.html" },
+    { "source": "/guitarristas", "destination": "/index.html" },
+    { "source": "/vocalistas", "destination": "/index.html" },
+    { "source": "/festivales", "destination": "/index.html" },
+    { "source": "/videos", "destination": "/index.html" },
+    { "source": "/playlists", "destination": "/index.html" },
+    { "source": "/metal-espanol", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/registro", "destination": "/index.html" }
+  ]
+}
